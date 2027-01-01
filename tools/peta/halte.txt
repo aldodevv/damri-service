@@ -1,0 +1,240 @@
+# kunci|nama|kota|jenis|lintang,bujur perkiraan|pola nama di OpenStreetMap (kosong: pakai koordinat ini)
+# Sepuluh halte Lampung dan Bengkulu memakai titik dari tautan Google Maps yang dicantumkan DAMRI di daftar rutenya.
+GBR|Stasiun Gambir|Jakarta|STATION|-6.1767,106.8306|^(Stasiun )?Gambir$
+CGK|Bandara Soekarno-Hatta|Tangerang|AIRPORT|-6.1202,106.6535|
+KMO|Pool DAMRI Kemayoran|Jakarta|POOL|-6.1535,106.8560|damri
+CWG|Pool DAMRI Cawang|Jakarta|POOL|-6.2510,106.8720|pool.*cawang
+PGB|Terminal Pulo Gebang|Jakarta|TERMINAL|-6.2125,106.9535|terminal.*pulo ?gebang
+CPT|Stasiun DAMRI Ciputat|Tangerang Selatan|POOL|-6.3130,106.7490|damri
+HLM|Stasiun KCIC Halim|Jakarta|STATION|-6.2460,106.8865|^(stasiun )?(kereta cepat )?halim
+BLM|Terminal Blok M|Jakarta|TERMINAL|-6.2435,106.8015|terminal.*blok ?m
+LBB|Terminal Lebak Bulus|Jakarta|TERMINAL|-6.2890,106.7750|lebak bulus
+PSM|Terminal Pasar Minggu|Jakarta|TERMINAL|-6.2840,106.8440|terminal.*pasar minggu
+RWM|Terminal Rawamangun|Jakarta|TERMINAL|-6.1945,106.8890|terminal.*rawamangun
+KPR|Terminal Kampung Rambutan|Jakarta|TERMINAL|-6.3095,106.8820|terminal.*kampung rambutan
+TPK|Terminal Tanjung Priok|Jakarta|TERMINAL|-6.1095,106.8815|terminal.*tanjung priok
+MRK|Pelabuhan Merak|Cilegon|PORT|-5.9310,105.9970|pelabuhan.*merak
+SRN|Terminal Seruni Cilegon|Cilegon|TERMINAL|-6.0280,106.0750|terminal.*seruni
+PKP|Terminal Pakupatan|Serang|TERMINAL|-6.1200,106.1790|terminal.*pakupatan
+BTN|Botani Square|Bogor|STOP|-6.6010,106.8070|botani square
+CCM|Cibinong City Mall|Bogor|STOP|-6.4840,106.8420|cibinong city mall
+KGD|Mall Kelapa Gading|Jakarta|STOP|-6.1575,106.9080|kelapa gading
+BSD|Intermark BSD|Tangerang Selatan|STOP|-6.3190,106.6640|intermark
+CKR|Hollywood Junction Cikarang|Bekasi|STOP|-6.2870,107.1720|hollywood junction
+KRW|Grand Taruma Karawang|Karawang|STOP|-6.3160,107.2900|taruma
+KYR|Terminal Kayuringin|Bekasi|TERMINAL|-6.2480,106.9925|kayuringin
+HIB|Harapan Indah|Bekasi|STOP|-6.1870,106.9760|harapan indah
+TLS|Pantai Tanjung Lesung|Pandeglang|STOP|-6.4800,105.6560|tanjung lesung
+PWK|Pool DAMRI Purwakarta|Purwakarta|POOL|-6.5450,107.4460|damri
+SKB|Pool DAMRI Sukabumi|Sukabumi|POOL|-6.9200,106.9180|damri
+DPK|Terminal Sawangan|Depok|TERMINAL|-6.3990,106.7700|terminal.*sawangan
+KHL|Khalifah Station|Depok|STOP|-6.3850,106.7900|khalifah
+BTR|Transpark Mall Bintaro|Tangerang Selatan|STOP|-6.2860,106.7270|transpark
+THC|Thamrin City|Jakarta|STOP|-6.1935,106.8160|thamrin city
+TJB|Samesta Tanjung Barat|Jakarta|STOP|-6.3080,106.8390|samesta
+SUB|Bandara Juanda|Sidoarjo|AIRPORT|-7.3735,112.7930|
+BUN|Terminal Bungurasih|Sidoarjo|TERMINAL|-7.3505,112.7250|terminal.*(purabaya|bungurasih)
+GSK|Terminal Bunder|Gresik|TERMINAL|-7.1700,112.5830|terminal.*bunder
+MJK|Terminal Kertajaya|Mojokerto|TERMINAL|-7.4930,112.4480|terminal.*kertajaya
+KNO|Bandara Kualanamu|Deli Serdang|AIRPORT|3.6370,98.8720|
+AMP|Terminal Amplas|Medan|TERMINAL|3.5390,98.7170|terminal.*amplas
+CRF|Carrefour Medan|Medan|STOP|3.5920,98.6620|
+BKS2|Batang Kuis|Deli Serdang|STOP|3.6020,98.8050|^batang kuis$
+BIM|Bandara Minangkabau|Padang Pariaman|AIRPORT|-0.7880,100.2850|
+CRK|Pantai Carocok|Pesisir Selatan|STOP|-1.3560,100.5660|carocok
+TRS|Tarusan|Pesisir Selatan|STOP|-1.2260,100.4750|tarusan
+SLK|Solok|Solok|STOP|-0.7950,100.6560|^solok$
+SKR|Singkarak|Solok|STOP|-0.6950,100.5930|^singkarak$
+PGR|Istano Pagaruyung|Tanah Datar|STOP|-0.4710,100.6210|pagaruyung
+LOP|Bandara Internasional Lombok|Lombok Tengah|AIRPORT|-8.7610,116.2730|
+MDL|Terminal Mandalika|Mataram|TERMINAL|-8.5910,116.1500|terminal.*mandalika
+MTR|Pool DAMRI Mataram|Mataram|POOL|-8.6010,116.1430|damri
+EPI|Epicentrum|Mataram|STOP|-8.5960,116.1070|epicentrum
+SGG|Pantai Senggigi|Lombok Barat|STOP|-8.4920,116.0430|^senggigi
+BGS|Terminal Bangsal|Lombok Utara|TERMINAL|-8.4030,116.0830|bangsal
+PCR|Terminal Pancor|Lombok Timur|TERMINAL|-8.6530,116.5250|terminal.*pancor
+SEL|Selong|Lombok Timur|STOP|-8.6500,116.5330|^selong$
+MBG|Masbagik|Lombok Timur|STOP|-8.6300,116.4760|masbagik
+KPG|Kopang|Lombok Tengah|STOP|-8.6420,116.3560|^kopang
+PRY|Praya|Lombok Tengah|STOP|-8.7050,116.2710|^praya$
+AIK|Aikmel|Lombok Timur|STOP|-8.5760,116.4950|^aikmel
+SBL|Geopark Rinjani Sembalun|Lombok Timur|STOP|-8.3610,116.5270|sembalun
+KYG|Pelabuhan Kayangan|Lombok Timur|PORT|-8.4900,116.6720|pelabuhan.*(kayangan|lombok)
+PTN|Pelabuhan Poto Tano|Sumbawa Barat|PORT|-8.5370,116.8080|pelabuhan.*tano
+STL|Seteluk|Sumbawa Barat|STOP|-8.6090,116.8570|^seteluk
+TLW|Taliwang|Sumbawa Barat|STOP|-8.7420,116.8530|^taliwang$
+JRW|Jereweh|Sumbawa Barat|STOP|-8.8310,116.8290|jereweh
+MLK|Maluk|Sumbawa Barat|STOP|-8.9000,116.7560|^maluk$
+SKK|Sekongkang|Sumbawa Barat|STOP|-8.9800,116.7740|^sekongkang
+TLN|Talonang|Sumbawa Barat|STOP|-9.0650,116.9700|talonang
+ALS|Alas|Sumbawa|STOP|-8.5330,117.0030|^alas$
+UTN|Utan|Sumbawa|STOP|-8.4090,117.1370|^utan
+SBW|Sumbawa Besar|Sumbawa|STOP|-8.4970,117.4200|terminal.*sumbawa|^sumbawa besar$
+LPE|Lape|Sumbawa|STOP|-8.6060,117.6090|^lape$
+PLM|Plampang|Sumbawa|STOP|-8.7990,117.7920|^plampang$
+EMP|Empang|Sumbawa|STOP|-8.7690,117.9800|^empang
+MTA|Mata|Sumbawa|STOP|-8.7000,118.0900|^mata$
+LBK|Labangka|Sumbawa|STOP|-8.9090,117.8420|labangka
+LNG|Lenangguar|Sumbawa|STOP|-8.7060,117.4090|lenangguar
+LYK|Lunyuk|Sumbawa|STOP|-8.9700,117.2300|lunyuk
+LTG|Lantung|Sumbawa|STOP|-8.7410,117.5600|lantung
+MYO|Moyo Hilir|Sumbawa|STOP|-8.5230,117.5130|moyo
+LWG|Leweng|Sumbawa|STOP|-8.6700,117.5800|leweng
+LMB|Pelabuhan Lembar|Lombok Barat|PORT|-8.7290,116.0750|pelabuhan.*lembar
+BKO|Pantai Bangko-Bangko|Lombok Barat|STOP|-8.7440,115.8530|bangko
+MKG|Mangkung|Lombok Tengah|STOP|-8.8080,116.2080|^mangkung
+SBK|Pantai Selong Belanak|Lombok Tengah|STOP|-8.8700,116.1620|selong belanak
+BKW|Bandung Kebon Kawung|Bandung|POOL|-6.9130,107.6020|damri
+GDB|Gedebage|Bandung|POOL|-6.9450,107.6900|damri
+CCH|Terminal Cicaheum|Bandung|TERMINAL|-6.9020,107.6560|terminal.*cicaheum
+KNG|Terminal Ancaran|Kuningan|TERMINAL|-6.9630,108.5060|ancaran
+IDM|Terminal Indramayu|Indramayu|TERMINAL|-6.3400,108.3220|terminal.*indramayu
+CLD|Terminal Ciledug|Cirebon|TERMINAL|-6.9060,108.7400|terminal.*ciledug
+SBG|Terminal Subang|Subang|TERMINAL|-6.5640,107.7650|terminal.*subang
+CRB|Rumah Makan Cirebon|Cirebon|REST_AREA|-6.7500,108.5000|
+SMG|Pool DAMRI Semarang|Semarang|POOL|-6.9720,110.4000|damri
+BWN|Bawen|Semarang|TERMINAL|-7.2470,110.4320|terminal.*bawen
+MGL|Magelang|Magelang|TERMINAL|-7.5020,110.2250|terminal.*(tidar|magelang)
+YGY|Pool DAMRI Yogyakarta|Yogyakarta|POOL|-7.8010,110.3560|damri
+BYL|Boyolali|Boyolali|TERMINAL|-7.5330,110.5950|terminal.*boyolali
+PNG|Terminal Seloaji|Ponorogo|TERMINAL|-7.8320,111.4840|terminal.*selo ?aji
+PML|Terminal Pemalang|Pemalang|TERMINAL|-6.8900,109.3670|terminal.*pemalang
+PKL|Terminal Pekalongan|Pekalongan|TERMINAL|-6.8850,109.7010|terminal.*pekalongan
+PWD|Terminal Purwodadi|Grobogan|TERMINAL|-7.0930,110.9180|terminal.*purwodadi
+BLR|Blora|Blora|TERMINAL|-6.9700,111.4170|terminal.*blora
+CPU|Terminal Cepu|Blora|TERMINAL|-7.1460,111.5880|terminal.*cepu
+TGL|Terminal Tegal|Tegal|TERMINAL|-6.8660,109.1090|terminal.*tegal
+SLW|Slawi|Tegal|STOP|-6.9840,109.1370|^slawi$
+BMY|Terminal Bumiayu|Brebes|TERMINAL|-7.2520,109.0080|terminal.*bumiayu
+BKH|Pelabuhan Bakauheni|Lampung Selatan|PORT|-5.8690,105.7560|pelabuhan.*bakauheni
+RJB|Terminal Rajabasa|Bandar Lampung|TERMINAL|-5.3640,105.2370|terminal.*rajabasa
+TJK|Tanjung Karang|Bandar Lampung|STATION|-5.4090,105.2600|stasiun.*tanjung ?karang
+MET|Metro|Metro|POOL|-5.1130,105.3070|damri
+TLP|Talang Padang|Tanggamus|STOP|-5.3680,104.7790|talang ?padang
+PRS|Pringsewu|Pringsewu|STOP|-5.3570,104.9770|^pringsewu
+GMB|Terminal Gambut Barakat|Banjar|TERMINAL|-3.4080,114.6670|gambut
+PLH|Pelaihari|Tanah Laut|STOP|-3.8000,114.7620|^pelaihari
+BTL|Batulicin|Tanah Bumbu|STOP|-3.4490,115.9990|^batulicin
+SGY|Sengayam|Kotabaru|STOP|-2.3200,116.0600|sengayam
+TGT|Tanah Grogot|Paser|STOP|-1.9080,116.1930|grogot
+BPN|Balikpapan|Balikpapan|TERMINAL|-1.1950,116.8800|terminal.*batu ampar
+SMD|Samarinda|Samarinda|TERMINAL|-0.5290,117.1190|terminal.*(sungai kunjang|samarinda)
+MLG|Terminal Arjosari|Malang|TERMINAL|-7.9330,112.6580|terminal.*arjosari
+SLO|Exit Tol Solo|Boyolali|STOP|-7.5290,110.7370|
+PBL|Terminal Bayuangga|Probolinggo|TERMINAL|-7.7760,113.1890|terminal.*bayu ?angga
+LMJ|Terminal Minak Koncar|Lumajang|TERMINAL|-8.0850,113.2280|terminal.*(minak|koncar|wonorejo)
+JMB|Pool DAMRI Jember|Jember|POOL|-8.1720,113.6880|damri
+BWI|Terminal Brawijaya|Banyuwangi|TERMINAL|-8.2280,114.3520|terminal.*(brawijaya|karang ?ente)
+PWT|Terminal Purwokerto|Banyumas|TERMINAL|-7.4430,109.2540|terminal.*(purwokerto|bulupitu)
+BJN|Terminal Banjarnegara|Banjarnegara|TERMINAL|-7.4000,109.6880|terminal.*banjarnegara
+WSB|Terminal Mendolo|Wonosobo|TERMINAL|-7.3840,109.9130|terminal.*(mendolo|wonosobo)
+CLP|Cilacap|Cilacap|TERMINAL|-7.7000,109.0220|terminal.*cilacap
+PLB|Pool DAMRI Palembang|Palembang|POOL|-2.9380,104.7300|damri
+GBU|Gaya Baru|Lampung Tengah|STOP|-4.6848,105.6301|
+KTB|Kotabumi|Lampung Utara|STOP|-4.8280,104.8900|^kotabumi$
+KTA|Kota Agung|Tanggamus|STOP|-5.4990,104.6240|^kota ?agung$
+BDJ|Bandar Jaya|Lampung Tengah|STOP|-4.9380,105.2170|bandar ?jaya
+PNR|Panaragan|Tulang Bawang Barat|STOP|-4.4640,105.0860|^panaragan
+UN2|Unit 2 Banjar Agung|Tulang Bawang|STOP|-4.2896,105.2214|
+LBM|Labuhan Maringgai|Lampung Timur|STOP|-5.3500,105.8130|labuhan maringgai
+DYM|Daya Murni|Tulang Bawang Barat|STOP|-4.6340,105.0080|daya ?murni
+MSJ|KTM Mesuji|Mesuji|STOP|-4.0266,105.2482|
+KRU|Belimbing|Pesisir Barat|STOP|-5.5000,104.2500|kota jawa|bengkunat
+KRI|Krui|Pesisir Barat|STOP|-5.1880,103.9310|^krui$
+LWA|Liwa|Lampung Barat|STOP|-5.0330,104.0780|^liwa$
+MKM|Mukomuko|Mukomuko|STOP|-2.4482,101.1365|
+BKL|Bengkulu|Bengkulu|TERMINAL|-3.8154,102.2908|
+KLR|Kalirejo|Lampung Tengah|STOP|-5.1950,104.9550|^kalirejo
+JBG|Jabung|Lampung Timur|STOP|-5.4616,105.7058|
+NTR|Natar|Lampung Selatan|STOP|-5.3060,105.2010|^natar$
+MGM|Margomulyo|Tulang Bawang Barat|STOP|-5.3201,105.4039|
+KBT|Kebun Tebu|Lampung Barat|STOP|-5.0907,104.5078|
+SDA|Sendang Agung|Lampung Tengah|STOP|-5.2250,104.8720|sendang ?agung
+SPP|Simpang Propau|Lampung Utara|STOP|-4.8418,104.8726|
+NGB|Negara Batin|Way Kanan|STOP|-4.3196,104.8645|
+MAM|Muara Aman|Lebong|STOP|-3.1150,102.1900|^muara aman
+CRP|Terminal Simpang Nangka|Rejang Lebong|TERMINAL|-3.4650,102.5400|simpang nangka
+KDA|Kalianda|Lampung Selatan|STOP|-5.7400,105.5900|^kalianda$
+MKS|Pool DAMRI Makassar|Makassar|POOL|-5.1080,119.5000|damri
+TDP|Toddopuli|Makassar|STOP|-5.1600,119.4490|toddopuli
+MRS|Maros|Maros|STOP|-5.0070,119.5740|^(kabupaten )?maros$
+PKJ|Pangkep|Pangkajene Kepulauan|STOP|-4.8370,119.5560|pangkajene
+BRU|Barru|Barru|STOP|-4.4120,119.6160|^barru$
+PRP|Parepare|Parepare|TERMINAL|-4.0320,119.6470|terminal.*(lumpue|induk)
+PIN|Terminal Paleteang|Pinrang|TERMINAL|-3.7950,119.6560|paleteang
+MMJ|Mamuju|Mamuju|STOP|-2.6780,118.8890|^mamuju$
+PSK|Pasangkayu|Pasangkayu|STOP|-1.1720,119.3700|^pasangkayu$
+PLW|Terminal Tipo|Palu|TERMINAL|-0.8750,119.8260|tipo
+CMB|Camba|Maros|STOP|-4.9010,119.8410|^camba
+SNJ|Terminal Sinjai|Sinjai|TERMINAL|-5.1270,120.2450|terminal.*sinjai
+MLN|Malino|Gowa|STOP|-5.2490,119.8500|^malino$
+JBI|Terminal Alam Barajo|Jambi|TERMINAL|-1.6340,103.5540|terminal.*alam barajo
+BYL2|Bayung Lencir|Musi Banyuasin|STOP|-2.0510,103.6880|bayung lencir
+AAL|Terminal Alang-Alang Lebar|Palembang|TERMINAL|-2.9270,104.6830|terminal.*(alang|km ?12)
+IDL|Indralaya|Ogan Ilir|STOP|-3.2370,104.6530|^indralaya$|timbangan
+PBM|Prabumulih|Prabumulih|STOP|-3.4340,104.2350|^prabumulih$
+KAG|Terminal Kayu Agung|Ogan Komering Ilir|TERMINAL|-3.3980,104.8310|terminal.*kayu ?agung
+TGM|Tugu Mulyo|Ogan Komering Ilir|STOP|-3.8000,105.1200|tugu ?mulyo
+PPG|Pematang Panggang|Ogan Komering Ilir|STOP|-4.0100,105.2100|pematang panggang
+MRE|Muara Enim|Muara Enim|STOP|-3.6510,103.7710|^muara enim$
+TJE|Tanjung Enim|Muara Enim|STOP|-3.7480,103.7920|^tanjung enim
+TJS|Pemkab Tanjung Senai|Ogan Ilir|STOP|-3.2300,104.6800|tanjung senai
+TAA|Pelabuhan Tanjung Api-Api|Banyuasin|PORT|-2.3690,104.8070|pelabuhan.*api
+UNB|Unsri Bukit Besar|Palembang|STOP|-2.9850,104.7330|
+UNI|Unsri Indralaya|Ogan Ilir|STOP|-3.2170,104.6480|
+LLG|Terminal Simpang Periuk|Lubuklinggau|TERMINAL|-3.3180,102.9000|simpang periuk|terminal
+CCR|Simpang Cecar|Musi Rawas|STOP|-2.9500,103.2800|cecar
+RPT|Muara Rupit|Musi Rawas Utara|STOP|-2.7320,102.9000|muara rupit
+NBG|Simpang Nibung|Musi Rawas Utara|STOP|-2.5300,102.8200|nibung
+KDP|Karang Dapo|Musi Rawas Utara|STOP|-2.7300,103.0500|karang dapo
+BTK|Bingin Teluk|Musi Rawas Utara|STOP|-2.6400,103.2200|bingin teluk
+PTK|Pontianak|Pontianak|TERMINAL|-0.0800,109.3860|terminal.*(antar|albn|ambawang)
+SAM|Simpang Ampar|Sanggau|STOP|0.1500,110.1000|simpang ampar
+SSK|Sosok|Sanggau|REST_AREA|0.2900,110.2700|^sosok$
+ETK|PLBN Entikong|Sanggau|BORDER|0.9380,110.3570|(plbn|pos lintas).*entikong
+SKW|Singkawang|Singkawang|TERMINAL|0.9070,108.9860|terminal.*singkawang|^singkawang$
+PMK|Pemangkat|Sambas|STOP|1.1760,108.9720|^pemangkat
+SBS|Sambas|Sambas|TERMINAL|1.3620,109.3090|terminal.*sambas|^sambas$
+ARK|PLBN Aruk|Sambas|BORDER|1.6900,109.6750|(plbn|pos lintas).*aruk
+MPW|Mempawah|Mempawah|STOP|0.3560,108.9620|^mempawah
+TYN|Tayan|Sanggau|STOP|-0.0300,110.1080|^tayan$
+NTY|Nanga Tayap|Ketapang|STOP|-1.5300,110.5700|nanga tayap
+LMD|Nanga Bulik|Lamandau|STOP|-1.8800,111.2900|nanga bulik
+PKB|Pangkalan Bun|Kotawaringin Barat|TERMINAL|-2.6830,111.6300|terminal.*(natai|pangkalan)
+SGU|Sanggau|Sanggau|STOP|0.1200,110.5900|^sanggau$
+SKD|Sekadau|Sekadau|STOP|0.0300,110.8900|^sekadau$
+STG|Sintang|Sintang|TERMINAL|0.0700,111.4900|terminal.*sungai ukoi|^sintang$
+NPN|Nanga Pinoh|Melawi|STOP|-0.3400,111.7400|nanga pinoh
+SLT|Nanga Silat|Kapuas Hulu|STOP|0.3300,111.8300|nanga silat|silat hilir
+PTS|Putussibau|Kapuas Hulu|STOP|0.8600,112.9300|^putussibau$
+KTP|Ketapang|Ketapang|TERMINAL|-1.8300,109.9800|terminal.*(payak kumang|ketapang)|^ketapang$
+SKN|Sukadana|Kayong Utara|STOP|-1.2400,109.9500|^sukadana$
+TBT|Teluk Batang|Kayong Utara|STOP|-1.0000,109.7700|^teluk batang$
+BKY|Bengkayang|Bengkayang|STOP|0.8200,109.4900|^bengkayang$
+SLS|Seluas|Bengkayang|STOP|1.2600,109.8400|^seluas$
+JGB|PLBN Jagoi Babang|Bengkayang|BORDER|1.3300,109.9500|jagoi babang
+TMP|Tempunak|Sintang|STOP|0.0900,111.2500|tempunak
+NMU|Nanga Mau|Sintang|STOP|0.0300,111.9200|nanga mau
+NTB|Nanga Tebidah|Sintang|STOP|-0.1900,112.1300|nanga tebidah
+NRN|Nanga Raun|Kapuas Hulu|STOP|0.6700,113.1000|nanga raun
+JKG|Jongkong|Kapuas Hulu|STOP|0.7100,112.2700|jongkong
+SLB|Selimbau|Kapuas Hulu|STOP|0.6100,112.1600|selimbau
+BKJ|Bukateja|Purbalingga|TERMINAL|-7.4270,109.4250|terminal.*bukateja
+GNP|Gunung Putri|Bogor|STOP|-6.4500,106.8900|^gunung ?putri$
+KJN|Kajen|Pekalongan|TERMINAL|-7.0240,109.5780|terminal.*kajen
+AJB|Terminal Ajibarang|Banyumas|TERMINAL|-7.4130,109.0750|terminal.*ajibarang
+BBS|Terminal Bobotsari|Purbalingga|TERMINAL|-7.3060,109.3650|terminal.*bobotsari
+PBG|Terminal Purbalingga|Purbalingga|TERMINAL|-7.3990,109.3700|terminal.*purbalingga
+KLD|Terminal Kalideres|Jakarta|TERMINAL|-6.1540,106.7060|terminal.*kalideres
+MDJ|Terminal Mandiraja|Banjarnegara|TERMINAL|-7.4600,109.5200|terminal.*mandiraja
+PRI|Terminal Poris Plawad|Tangerang|TERMINAL|-6.1740,106.6650|terminal.*poris
+SMP|Terminal Sumenep|Sumenep|TERMINAL|-7.0250,113.8530|terminal.*(wiraraja|sumenep)
+PMS|Pamekasan|Pamekasan|TERMINAL|-7.1300,113.4850|terminal.*(ronggosukowati|pamekasan)
+KLS|Pasar Kalisat|Jember|STOP|-8.1230,113.8130|kalisat
+BDW|Terminal Bondowoso|Bondowoso|TERMINAL|-7.9320,113.8200|terminal.*bondowoso
+MCR|Terminal Muncar|Banyuwangi|TERMINAL|-8.4320,114.3300|terminal.*muncar
+PWR|DAMRI Purworejo|Purworejo|POOL|-7.7200,110.0000|damri
+KBM|Kebumen|Kebumen|TERMINAL|-7.6830,109.6580|terminal.*kebumen
+WGN|Wangon|Banyumas|TERMINAL|-7.5170,109.0530|terminal.*wangon
+PSR|Pasar Kemis|Tangerang|STOP|-6.1700,106.5300|pasar ?kemis
+WTS|Wates|Kulon Progo|TERMINAL|-7.8630,110.1570|terminal.*wates

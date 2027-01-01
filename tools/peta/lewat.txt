@@ -1,0 +1,38 @@
+# Jalan yang disebut DAMRI di daftar rutenya (riset/data/rute.json). Dipakai bila jalur tercepat berbeda dari daftar itu.
+# kode|arah A pergi, B pulang, * keduanya|ruas atau *|pola jalan yang diutamakan ; !pola dihindari ; @lintang,bujur wajib dilewati
+B01|*|*|Serpong.Cinere ; Kunciran.Serpong ; Batuceper.Kunciran ; Martadinata ; !Lingkar Luar Jakarta
+B03|A|*|Benyamin Sueb ; Tol Pelabuhan ; Sedyatmo ; !Gajah Mada ; !Hayam Wuruk ; !Bandengan
+B04|B|*|Benyamin Sueb ; Angkasa ; Tol Pelabuhan ; !Gunung Sahari
+B09|B|*|Cawang.Pluit ; Dalam Kota ; Lingkar Dalam ; Bogor.Ciawi ; !Lingkar Luar Jakarta
+B10|B|*|Yos Sudarso ; Plumpang ; !Martadinata
+B11|A|PKP>CGK|Lingkar Luar Jakarta ; Sedyatmo ; !Batuceper.Kunciran
+B11|B|CGK>PKP|Lingkar Luar Jakarta ; Sedyatmo ; !Batuceper.Kunciran
+B13|*|*|Citeureup ; Bogor.Ciawi ; Lingkar Dalam ; Cawang.Pluit ; Dalam Kota ; !Cinere.Jagorawi ; !Serpong.Cinere ; !Batuceper.Kunciran
+B14|B|*|Boulevard (Raya|Barat|Kelapa)
+B19|A|*|Lingkar Luar Jakarta ; Tanjung Priok ; Tol Pelabuhan ; !Sunter.Pulo Gebang
+B21|*|*|Sadang ; Cikopo ; Jakarta.Cikampek ; !Purwakarta.Padalarang
+B23|B|CGK>KHL|Depok.Antasari ; Serpong.Cinere ; Kunciran.Serpong
+B24|*|*|!Tol Waru.Juanda
+B31|*|*|Sisingamangaraja ; Batang Kuis ; !Belmera
+B32|A|CRF>BKS2|Iskandar Muda ; Gajah Mada ; Parman ; Juanda ; Sisingamangaraja ; @3.5640,98.6950
+B32|B|BKS2>CRF|Sisingamangaraja ; Juanda ; Parman ; Gajah Mada ; Iskandar Muda ; @3.5640,98.6950
+D04|*|CCH>SBG|Cileunyi.Sumedang.Dawuan ; Cikopo.Palimanan ; !Dago ; !Lembang ; !Sumedang - Subang
+D04|*|SBG>CCH|Cileunyi.Sumedang.Dawuan ; Cikopo.Palimanan ; !Dago ; !Lembang ; !Sumedang - Subang
+D06|A|BYL>PNG|@-7.8340,110.3920
+D06|B|PNG>BYL|@-7.8340,110.3920
+D08|A|SMG>PWD|@-7.0580,110.6690
+D08|B|PWD>SMG|@-7.0580,110.6690
+P04|A|IDL>PBM|@-3.3030,104.4270 ; @-3.3390,104.3050 ; !Tol
+P04|B|PBM>IDL|@-3.3390,104.3050 ; @-3.3030,104.4270 ; !Tol
+P07|A|IDL>PBM|@-3.3030,104.4270 ; @-3.3390,104.3050 ; !Tol
+P07|B|PBM>IDL|@-3.3390,104.3050 ; @-3.3030,104.4270 ; !Tol
+S05|*|*|Perintis Kemerdekaan ; Urip Sumoharjo ; Pettarani ; Alauddin ; Malino
+M05|A|SBW>LTG|@-8.6430,117.6290
+M05|B|LTG>SBW|@-8.6430,117.6290
+M08|A|SBW>LWG|@-8.6430,117.6290
+M08|B|LWG>SBW|@-8.6430,117.6290
+M10|*|*|By.?pass
+M11|*|*|By.?pass
+M12|*|*|By.?pass
+W05|A|MDJ>PWT|@-7.5170,109.2940 ; @-7.4820,109.2140
+W05|B|PWT>MDJ|@-7.4820,109.2140 ; @-7.5170,109.2940

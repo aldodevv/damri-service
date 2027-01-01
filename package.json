@@ -1,0 +1,46 @@
+{
+  "name": "@damri/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.13"
+  },
+  "packageManager": "pnpm@10.30.0",
+  "scripts": {
+    "build": "rm -rf dist && tsc -p .",
+    "keys": "node dist/scripts/keys.js",
+    "migrate": "node dist/scripts/migrate.js",
+    "start": "node dist/src/main.js",
+    "worker": "node dist/src/worker.js",
+    "contract": "node dist/scripts/contract.js && ruby contract/check.rb",
+    "audit:verify": "node dist/scripts/audit-verify.js",
+    "demo": "node dist/scripts/demo.js",
+    "test:db": "db/test.sh",
+    "stack": "scripts/stack.sh",
+    "test": "scripts/test.sh",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@fastify/helmet": "13.2.1",
+    "@nestjs/common": "12.7.6",
+    "@nestjs/core": "12.7.6",
+    "@nestjs/platform-fastify": "12.7.6",
+    "fastify": "5.12.10",
+    "kysely": "0.29.10",
+    "pg": "8.23.1",
+    "pmtiles": "4.5.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "ws": "8.23.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/pg": "8.23.1",
+    "@types/ws": "8.18.2",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2"
+  }
+}

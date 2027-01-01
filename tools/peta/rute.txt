@@ -1,0 +1,162 @@
+# kode|layanan|cabang|nama|halte berurutan|baris riset (indeks rute.json)|kode rute lama arah pergi,arah pulang
+B01|AIRPORT|JKT|Ciputat - Bandara Soekarno-Hatta|CPT>CGK|0
+B02|AIRPORT|JKT|Halim - Bandara Soekarno-Hatta|HLM>CGK|1
+B03|AIRPORT|JKT|Gambir - Bandara Soekarno-Hatta|GBR>CGK|2|GBR-CGK
+B04|AIRPORT|JKT|Kemayoran - Bandara Soekarno-Hatta|KMO>CGK|3
+B05|AIRPORT|JKT|Blok M - Bandara Soekarno-Hatta|BLM>CGK|4
+B06|AIRPORT|JKT|Lebak Bulus - Bandara Soekarno-Hatta|LBB>CGK|5
+B07|AIRPORT|JKT|Pasar Minggu - Bandara Soekarno-Hatta|PSM>CGK|6
+B08|AIRPORT|JKT|Rawamangun - Bandara Soekarno-Hatta|RWM>CGK|7
+B09|AIRPORT|JKT|Kampung Rambutan - Bandara Soekarno-Hatta|KPR>CGK|8
+B10|AIRPORT|JKT|Tanjung Priok - Bandara Soekarno-Hatta|TPK>CGK|9
+B11|AIRPORT|JKT|Merak - Bandara Soekarno-Hatta|MRK>SRN>PKP>CGK|10
+B12|AIRPORT|JKT|Bogor - Bandara Soekarno-Hatta|BTN>CGK|11
+B13|AIRPORT|JKT|Cibinong - Bandara Soekarno-Hatta|CCM>CGK|12
+B14|AIRPORT|JKT|Kelapa Gading - Bandara Soekarno-Hatta|KGD>CGK|13
+B15|AIRPORT|JKT|BSD - Bandara Soekarno-Hatta|BSD>CGK|14
+B16|AIRPORT|JKT|Cikarang - Bandara Soekarno-Hatta|CKR>CGK|15
+B17|AIRPORT|JKT|Karawang - Bandara Soekarno-Hatta|KRW>CGK|16
+B18|AIRPORT|JKT|Bekasi Kayuringin - Bandara Soekarno-Hatta|KYR>CGK|17
+B19|AIRPORT|JKT|Harapan Indah - Bandara Soekarno-Hatta|HIB>CGK|18
+B20|TOURISM|JKT|Bandara Soekarno-Hatta - Tanjung Lesung|CGK>PKP>TLS|19
+B21|AIRPORT|JKT|Purwakarta - Bandara Soekarno-Hatta|PWK>CGK|20
+B22|AIRPORT|JKT|Sukabumi - Bandara Soekarno-Hatta|SKB>CGK|21
+B23|AIRPORT|JKT|Depok Sawangan - Bandara Soekarno-Hatta|DPK>KHL>CGK|22,23
+B24|AIRPORT|SBY|Purabaya - Bandara Juanda|BUN>SUB|24
+B25|AIRPORT|JKT|Bintaro - Bandara Soekarno-Hatta|BTR>CGK|25
+B26|AIRPORT|JKT|Thamrin City - Bandara Soekarno-Hatta|THC>CGK|26
+B27|AIRPORT|JKT|Tanjung Barat - Bandara Soekarno-Hatta|TJB>CGK|27
+B28|AIRPORT|JKT|Pulo Gebang - Bandara Soekarno-Hatta|PGB>CGK|28
+B29|AIRPORT|SBY|Gresik - Bandara Juanda|GSK>SUB|29
+B30|AIRPORT|SBY|Mojokerto - Bandara Juanda|MJK>SUB|30
+B31|AIRPORT|MDN|Amplas - Bandara Kualanamu|AMP>BKS2>KNO|31
+B32|AIRPORT|MDN|Carrefour Medan - Bandara Kualanamu|CRF>BKS2>KNO|32
+B33|TOURISM|PDG|Bandara Minangkabau - Pantai Carocok|BIM>TRS>CRK|33
+B34|TOURISM|PDG|Bandara Minangkabau - Pagaruyung|BIM>SLK>SKR>PGR|34
+D01|INTERCITY|BDG|Bandung - Kuningan|GDB>CCH>KNG|46
+D02|INTERCITY|BDG|Bandung - Indramayu|GDB>CCH>IDM|47
+D03|INTERCITY|BDG|Bandung - Ciledug|GDB>CCH>CLD|48
+D04|INTERCITY|BDG|Bandung - Subang|GDB>CCH>SBG|49
+D05|INTERCITY|BDG|Bandung - Yogyakarta|BKW>GDB>CRB>SMG>BWN>MGL>YGY|50
+D06|INTERCITY|BDG|Bandung - Ponorogo|BKW>GDB>CRB>SMG>BYL>PNG|51
+D07|INTERCITY|BDG|Bandung - Pekalongan|BKW>GDB>CRB>PML>PKL|52
+D08|INTERCITY|BDG|Bandung - Cepu|BKW>GDB>CRB>SMG>PWD>BLR>CPU|53
+D09|INTERCITY|BDG|Bandung - Bumiayu|BKW>GDB>CRB>TGL>SLW>BMY|54,196
+D10|INTERCITY|BDG|Bandung - Tanjung Karang|BKW>MRK>BKH>RJB>TJK|55,93
+D11|INTERCITY|BDG|Bandung - Metro|BKW>MRK>BKH>RJB>MET|56,88
+D12|INTERCITY|BDG|Bandung - Talang Padang|BKW>MRK>BKH>RJB>TLP|57,99
+D13|INTERCITY|BDG|Bandung - Pringsewu|BKW>MRK>BKH>RJB>PRS|58
+D14|INTERCITY|BDG|Bandung - Pekalongan - Kajen|BKW>CRB>TGL>PKL>KJN|195
+K01|INTERCITY|BJM|Gambut Barakat - Samarinda|GMB>PLH>BTL>SGY>TGT>BPN>SMD|59,60
+J25|INTERCITY|JKT|Gambir - Tanjung Karang - Metro|GBR>TJK>MET|79,90|GBR-MET,MET-GBR
+J01|INTERCITY|JKT|Kemayoran - Malang - Surabaya|KMO>PGB>CRB>SMG>MLG>BUN|61
+J02|INTERCITY|JKT|Kemayoran - Surabaya - Malang|KMO>PGB>CRB>SMG>BUN>MLG|62,201,203
+J03|INTERCITY|JKT|Kemayoran - Banyuwangi|KMO>PGB>CRB>SMG>SLO>BUN>PBL>LMJ>JMB>BWI|63
+J04|INTERCITY|JKT|Kemayoran - Cirebon|KMO>PGB>CRB|64
+J05|INTERCITY|JKT|Kemayoran - Semarang|KMO>PGB>CRB>SMG|65
+J06|INTERCITY|JKT|Kemayoran - Solo|KMO>PGB>CRB>SMG>SLO|66
+J07|INTERCITY|JKT|Kemayoran - Surabaya|KMO>PGB>CRB>SMG>SLO>BUN|67,202,204
+J08|INTERCITY|JKT|Kemayoran - Wonosobo|KMO>PWT>BKJ>BJN>WSB|68,192
+J09|INTERCITY|JKT|Kemayoran - Banjarnegara|KMO>PWT>BKJ>BJN|69,193
+J10|INTERCITY|JKT|Kemayoran - Purwokerto|KMO>PWT|70
+J11|INTERCITY|JKT|Kemayoran - Cilacap|KMO>CLP|71
+J12|INTERCITY|JKT|Kemayoran - Palembang|KMO>MRK>BKH>RJB>PLB|73
+J13|INTERCITY|JKT|Kemayoran - Rajabasa|KMO>MRK>BKH>RJB|74
+J14|INTERCITY|JKT|Cawang - Malang - Surabaya|CWG>MLG>BUN|75
+J15|INTERCITY|JKT|Cawang - Surabaya - Malang|CWG>BUN>MLG|76,205,206
+J16|INTERCITY|JKT|Gambir - Rajabasa|GBR>MRK>BKH>RJB|78
+J17|INTERCITY|JKT|Gambir - Tanjung Karang|GBR>MRK>BKH>TJK|77,91,92
+J18|INTERCITY|JKT|Gambir - Talang Padang|GBR>MRK>BKH>RJB>TLP|80,100
+J19|INTERCITY|JKT|Gambir - Gaya Baru|GBR>MRK>BKH>RJB>GBU|81,97
+J20|INTERCITY|JKT|Gambir - Kotabumi|GBR>MRK>BKH>RJB>KTB|82,95
+J21|INTERCITY|JKT|Gambir - Kota Agung|GBR>MRK>BKH>RJB>KTA|83,96
+J22|INTERCITY|JKT|Gambir - Bandar Jaya|GBR>MRK>BKH>RJB>BDJ|84
+J23|INTERCITY|JKT|Gambir - Pringsewu|GBR>MRK>BKH>RJB>PRS|85,98
+J24|INTERCITY|JKT|Gambir - Panaragan|GBR>MRK>BKH>RJB>PNR|86
+L01|INTERCITY|LPG|Metro - Bogor|MET>BKH>MRK>BTN|87
+L02|INTERCITY|LPG|Metro - Bekasi|MET>BKH>MRK>KYR|89
+L03|INTERCITY|LPG|Bandar Lampung - Sukabumi|TJK>BKH>MRK>SKB|94
+L04|INTERCITY|LPG|Rajabasa - Palembang|RJB>PLB|101
+L05|INTERCITY|LPG|Bandar Lampung - Yogyakarta|TJK>BKH>MRK>WGN>KBM>YGY|102
+L06|INTERCITY|LPG|Rajabasa - Purwakarta|RJB>BKH>MRK>PWK|103
+L07|INTERCITY|LPG|Bakauheni - Unit 2|BKH>RJB>BDJ>UN2|104
+L08|INTERCITY|LPG|Labuhan Maringgai - Rajabasa|LBM>MET>RJB|105
+L09|INTERCITY|LPG|Gaya Baru - Rajabasa|GBU>MET>RJB|106
+L10|INTERCITY|LPG|Tanjung Karang - Bakauheni|TJK>BKH|107
+L11|PIONEER|LPG|Daya Murni - Unit 2|DYM>UN2|108
+L12|PIONEER|LPG|KTM Mesuji - Unit 2|MSJ>UN2|109
+L13|PIONEER|LPG|Belimbing - Liwa|KRU>KRI>LWA|110
+L14|INTERCITY|LPG|Mukomuko - Bengkulu|MKM>BKL|111
+L15|INTERCITY|LPG|Kalirejo - Metro|KLR>MET|112
+L16|PIONEER|LPG|Rajabasa - Jabung|RJB>JBG|113
+L17|PIONEER|LPG|Natar - Margomulyo|NTR>MGM|114
+L18|PIONEER|LPG|Liwa - Kebun Tebu|LWA>KBT|115
+L19|PIONEER|LPG|Pringsewu - Sendang Agung|PRS>SDA|116
+L20|PIONEER|LPG|Bandar Jaya - Kalirejo|BDJ>KLR|117
+L21|PIONEER|LPG|Simpang Propau - Daya Murni|SPP>DYM|118
+L22|PIONEER|LPG|Panaragan - Negara Batin|PNR>NGB|119
+L23|PIONEER|LPG|Bengkulu - Muara Aman|BKL>MAM|120
+L24|PIONEER|LPG|Curup - Muara Aman|CRP>MAM|121
+S01|INTERCITY|MKS|Makassar - Palu|MKS>MRS>PKJ>BRU>PRP>MMJ>PSK>PLW|123
+S02|INTERCITY|MKS|Makassar - Pinrang|TDP>MKS>MRS>PKJ>PRP>PIN|124
+S03|INTERCITY|MKS|Makassar - Parepare|TDP>MKS>MRS>PKJ>PRP|125
+S04|INTERCITY|MKS|Makassar - Sinjai|MKS>MRS>CMB>SNJ|126
+S05|PIONEER|MKS|Makassar - Tondong via Malino|MKS>MLN>SNJ|127
+M01|INTERCITY|MTR|Mataram - Maluk|MTR>KYG>PTN>STL>TLW>JRW>MLK|128,129
+M02|INTERCITY|MTR|Mataram - Empang|MTR>KYG>PTN>ALS>UTN>SBW>PLM>EMP|130,131,132,133,134,135
+M03|INTERCITY|MTR|Mataram - Labangka|MTR>KYG>PTN>ALS>UTN>SBW>LPE>PLM>LBK|136,137,138,139
+M04|INTERCITY|MTR|Mataram - Lunyuk|MTR>KYG>PTN>ALS>UTN>SBW>LNG>LYK|140,141
+M05|INTERCITY|MTR|Mataram - Lantung|MTR>MDL>KYG>PTN>ALS>UTN>SBW>LTG|39,142
+M06|INTERCITY|MTR|Mataram - Talonang|MTR>MDL>KYG>PTN>STL>TLW>JRW>MLK>SKK>TLN|40,45,143
+M07|INTERCITY|MTR|Mataram - Moyo|MTR>MDL>KYG>PTN>ALS>UTN>SBW>MYO|41,144
+M08|INTERCITY|MTR|Mataram - Leweng|MTR>MDL>KYG>PTN>ALS>UTN>SBW>LWG|42,145
+M09|INTERCITY|MTR|Mataram - Mata|MTR>MDL>KYG>PTN>ALS>UTN>SBW>PLM>EMP>MTA|43,44,146
+M10|AIRPORT|MTR|Senggigi - Bandara Lombok|SGG>EPI>MTR>LOP|37,147,148
+M11|AIRPORT|MTR|Epicentrum - Bandara Lombok|EPI>MTR>LOP|36,149,150
+M12|AIRPORT|MTR|Pool Mataram - Bandara Lombok|MDL>MTR>LOP|35,151,152
+M13|AIRPORT|MTR|Selong - Bandara Lombok|SEL>MBG>KPG>PRY>LOP|38,153,154
+M14|AIRPORT|MTR|Bangsal - Bandara Lombok|BGS>SGG>EPI>MTR>LOP|155,156
+M15|TOURISM|MTR|Mandalika - Pantai Bangko-Bangko|MDL>LMB>BKO|157,158
+M16|TOURISM|MTR|Pancor - Geopark Rinjani Sembalun|PCR>MBG>AIK>SBL|159,160
+M17|TOURISM|MTR|Mandalika - Pantai Selong Belanak|MDL>MKG>SBK|161,162
+P01|INTERCITY|PLB|Palembang - Rajabasa - Kalianda|PLB>RJB>KDA|163
+P02|INTERCITY|PLB|Palembang - Yogyakarta|PLB>RJB>BKH>MRK>PKP>KMO>BMY>WGN>KBM>PWR>YGY|164,165
+P03|INTERCITY|PLB|Palembang - Jambi|PLB>BYL2>JBI|166
+P04|INTERCITY|PLB|Palembang - Prabumulih|AAL>IDL>PBM|167
+P05|INTERCITY|PLB|Palembang - Kayu Agung|AAL>IDL>KAG|168
+P06|INTERCITY|PLB|Palembang - Pematang Panggang|AAL>IDL>KAG>TGM>PPG|169
+P07|INTERCITY|PLB|Palembang - Tanjung Enim|AAL>IDL>PBM>MRE>TJE|170
+P08|PIONEER|PLB|Palembang - Tanjung Senai|AAL>IDL>TJS|171
+P09|INTERCITY|PLB|Palembang - Tanjung Api-Api|PLB>TAA|172
+P10|CITY|PLB|Unsri Bukit - Unsri Indralaya|AAL>UNB>UNI|173
+P11|PIONEER|PLB|Simpang Periuk - Cecar|LLG>CCR|174
+P12|PIONEER|PLB|Simpang Periuk - Nibung|LLG>RPT>NBG|175
+P13|PIONEER|PLB|Simpang Periuk - Rawas Ilir|LLG>KDP>RPT>BTK|176
+N01|CROSS_BORDER|PNK|Pontianak - Brunei Darussalam (ruas Indonesia)|PTK>SAM>SSK>ETK|177
+N02|CROSS_BORDER|PNK|Singkawang - Kuching (ruas Indonesia)|SKW>PMK>SBS>ARK|178
+N03|CROSS_BORDER|PNK|Pontianak - Kuching (ruas Indonesia)|PTK>SAM>SSK>ETK|179
+N04|INTERCITY|PNK|Pontianak - Pangkalan Bun|PTK>SAM>TYN>NTY>LMD>PKB|180
+N05|INTERCITY|PNK|Pontianak - Putussibau|PTK>SAM>SSK>SGU>SKD>STG>SLT>PTS|181
+N06|INTERCITY|PNK|Pontianak - Sintang|PTK>SAM>SSK>SGU>SKD>STG|182
+N07|INTERCITY|PNK|Pontianak - Nanga Pinoh|PTK>SAM>SSK>SGU>SKD>NPN|183
+N08|INTERCITY|PNK|Pontianak - Sambas|PTK>MPW>SKW>PMK>SBS|184
+N09|PIONEER|PNK|Ketapang - Teluk Batang|KTP>SKN>TBT|185
+N10|PIONEER|PNK|Sambas - Aruk|SBS>ARK|186
+N11|PIONEER|PNK|Bengkayang - Jagoi Babang|BKY>SLS>JGB|187
+N12|PIONEER|PNK|Sintang - Tempunak|STG>TMP|188
+N13|PIONEER|PNK|Sintang - Nanga Tebidah|STG>NMU>NTB|189
+N14|PIONEER|PNK|Putussibau - Nanga Raun|PTS>NRN|190
+N15|PIONEER|PNK|Putussibau - Selimbau|PTS>JKG>SLB|191
+W01|INTERCITY|PWT|Bumiayu - Bogor|BMY>GNP>BTN|194
+W02|INTERCITY|PWT|Ajibarang - Kemayoran|AJB>BMY>KMO|197
+W03|INTERCITY|PWT|Bobotsari - Kemayoran|BBS>PBG>PWT>AJB>KMO|198
+W04|INTERCITY|PWT|Purbalingga - Kalideres|PBG>PWT>AJB>KLD|199
+W05|INTERCITY|PWT|Mandiraja - Poris|MDJ>PWT>AJB>PRI|200
+T01|INTERCITY|SBY|Sumenep - Kalisat Jember|SMP>PMS>BUN>PBL>LMJ>JMB>KLS|207
+T02|INTERCITY|SBY|Sumenep - Bondowoso|SMP>PMS>BUN>PBL>BDW|208,209
+T03|INTERCITY|SBY|Sumenep - Muncar|SMP>PMS>BUN>PBL>JMB>MCR|210
+T04|INTERCITY|SBY|Malang - Sumenep|MLG>BUN>PMS>SMP|211
+Y01|INTERCITY|YGY|Yogyakarta - Pasar Kemis|YGY>WTS>PWR>KBM>WGN>BMY>KMO>PSR|212
+Y02|INTERCITY|YGY|Yogyakarta - Kotabumi|YGY>WTS>PWR>KBM>WGN>BMY>KMO>KLD>MRK>BKH>KTB|213
+Y03|INTERCITY|YGY|Yogyakarta - Kemayoran|YGY>WTS>PWR>KBM>WGN>BMY>KMO|72,214
+# Baris riset 122 (Bengkulu - Enggano) tidak digambar: titik singgahnya belum jelas dan perlu dicek ke DAMRI.

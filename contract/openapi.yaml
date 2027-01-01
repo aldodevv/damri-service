@@ -1,0 +1,4270 @@
+---
+openapi: 3.1.0
+info:
+  title: DAMRI Terintegrasi API
+  version: 0.2.0
+  description: |
+    Kontrak antara backend dan semua aplikasi. Ubah file ini dulu, baru kode.
+
+    Empat permukaan yang terpisah:
+    - `/public/v1`   tanpa login, port publik
+    - `/customer/v1` penumpang yang sudah masuk, port publik, hanya data milik sendiri
+    - `/staff/v1`    pegawai, port tersendiri yang hanya dibuka di jaringan internal/VPN
+    - `/webhook/v1`  sistem pembayaran, wajib tanda tangan
+
+    Semua jawaban memakai amplop `{ rc, desc, data, requestId }`. `rc` = `0000` berarti berhasil. Daftar RC: src/platform/rc.ts.
+    `x-permission`: izin dari iam.permission, atau `public`, `self`, `signature`.
+    POST yang membuat pesanan, pembayaran, atau refund wajib header Idempotency-Key.
+    Uang = integer rupiah. Waktu = RFC 3339 UTC.
+    Badan permintaan dan jawaban rinci untuk endpoint yang SUDAH dibuat ada di contract/openapi.json (dibuat dari kode, dicek oleh check.rb).
+servers:
+- url: https://localhost:4000
+  description: publik, penumpang, webhook
+- url: https://localhost:4001
+  description: pegawai
+security:
+- bearer: []
+tags:
+- name: auth
+- name: catalog
+- name: booking
+- name: payment
+- name: account
+- name: field
+- name: ops
+- name: fleet
+- name: maintenance
+- name: pricing
+- name: counter
+- name: charter
+- name: cargo
+- name: care
+- name: admin
+paths:
+  "/customer/v1/charter/requests":
+    get:
+      tags:
+      - charter
+      operationId: listMyCharters
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - charter
+      operationId: createMyCharter
+      x-permission: self
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"contactName": {"type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[^\\p{Cc}<>]*$"}, "company": {"type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[^\\p{Cc}<>]*$"}, "email": {"type": "string", "maxLength": 120, "format": "email", "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"}, "purpose": {"type": "string", "minLength": 3, "maxLength": 120, "pattern": "^[^\\p{Cc}<>]*$"}, "pickup": {"type": "string", "minLength": 3, "maxLength": 120, "pattern": "^[^\\p{Cc}<>]*$"}, "destination": {"type": "string", "minLength": 3, "maxLength": 120, "pattern": "^[^\\p{Cc}<>]*$"}, "pickupAt": {"type": "string", "format": "date-time", "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}, "returnAt": {"type": "string", "format": "date-time", "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}, "passengers": {"type": "integer", "minimum": 1, "maximum": 2000}}, "required": ["contactName", "email", "purpose", "pickup", "destination", "pickupAt", "returnAt", "passengers"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/charter/requests/{id}":
+    get:
+      tags:
+      - charter
+      operationId: getMyCharter
+      x-permission: self
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/charter/requests/{id}/accept":
+    post:
+      tags:
+      - charter
+      operationId: acceptMyCharter
+      x-permission: self
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/charter/requests/{id}/cancel":
+    post:
+      tags:
+      - charter
+      operationId: cancelMyCharter
+      x-permission: self
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/complaints":
+    get:
+      tags:
+      - complaints
+      operationId: listMyComplaints
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - complaints
+      operationId: createMyComplaint
+      x-permission: self
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"category": {"type": "string", "enum": ["SERVICE", "DELAY", "PAYMENT", "LOST_ITEM", "DRIVER", "FACILITY", "OTHER"]}, "description": {"type": "string", "minLength": 10, "maxLength": 1000, "pattern": "^[^<>\\u0000-\\u0009\\u000b-\\u001f]*$"}, "bookingCode": {"type": "string", "pattern": "^[A-Z0-9]{6,12}$"}}, "required": ["category", "description"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/complaints/{id}":
+    get:
+      tags:
+      - complaints
+      operationId: getMyComplaint
+      x-permission: self
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/complaints/{id}/messages":
+    post:
+      tags:
+      - complaints
+      operationId: replyMyComplaint
+      x-permission: self
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"body": {"type": "string", "minLength": 2, "maxLength": 1000, "pattern": "^[^<>]*$"}}, "required": ["body"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/insights/searches":
+    post:
+      tags:
+      - insights
+      operationId: recordSearch
+      x-permission: self
+      description: "Hanya dicatat bila penumpang menyetujui saran perjalanan."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"from": {"type": "string", "pattern": "^[CS]:[^<>]{1,60}$"}, "to": {"type": "string", "pattern": "^[CS]:[^<>]{1,60}$"}, "date": {"type": "string", "format": "date", "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"}}, "required": ["from", "to", "date"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/me/notifications/read":
+    post:
+      tags:
+      - me
+      operationId: readNotifications
+      x-permission: self
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/me/passengers":
+    get:
+      tags:
+      - me
+      operationId: listSavedPassengers
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - me
+      operationId: addSavedPassenger
+      x-permission: self
+      description: "NIK disimpan terenkripsi dan hanya dikirim balik tersamar."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"name": {"type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[^\\p{Cc}<>]*$"}, "title": {"type": "string", "enum": ["ADULT_MALE", "ADULT_FEMALE", "CHILD_MALE", "CHILD_FEMALE", "ELDERLY_MALE", "ELDERLY_FEMALE"]}, "relation": {"type": "string", "minLength": 2, "maxLength": 30, "pattern": "^[^\\p{Cc}<>]*$"}, "nik": {"type": "string", "pattern": "^\\d{16}$"}}, "required": ["name", "title"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/me/passengers/{id}":
+    put:
+      tags:
+      - me
+      operationId: updateSavedPassenger
+      x-permission: self
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"name": {"type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[^\\p{Cc}<>]*$"}, "title": {"type": "string", "enum": ["ADULT_MALE", "ADULT_FEMALE", "CHILD_MALE", "CHILD_FEMALE", "ELDERLY_MALE", "ELDERLY_FEMALE"]}, "relation": {"type": "string", "minLength": 2, "maxLength": 30, "pattern": "^[^\\p{Cc}<>]*$"}, "nik": {"type": "string", "pattern": "^\\d{16}$"}}, "required": ["name", "title"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    delete:
+      tags:
+      - me
+      operationId: deleteSavedPassenger
+      x-permission: self
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/me/preferences":
+    put:
+      tags:
+      - me
+      operationId: updatePreferences
+      x-permission: self
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"name": {"type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[^\\p{Cc}<>]*$"}, "personalize": {"type": "boolean"}}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/recommendations":
+    get:
+      tags:
+      - recommendations
+      operationId: listRecommendations
+      x-permission: self
+      description: "HABIT dari kebiasaan, RELATED penawaran terkait, EXPLORE di luar kebiasaan."
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/waitlist":
+    get:
+      tags:
+      - waitlist
+      operationId: listMyWaitlist
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - waitlist
+      operationId: joinWaitlist
+      x-permission: self
+      description: "Hanya bila sisa kursi kurang dari yang diminta. Daftar tunggu memberi kabar bergiliran dan tidak menahan kursi; yang membayar lebih dulu yang mendapatkannya."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"tripId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}, "fromSeq": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}, "toSeq": {"type": "integer", "minimum": 2, "maximum": 9007199254740991}, "seats": {"type": "integer", "minimum": 1, "maximum": 4}}, "required": ["tripId", "fromSeq", "toSeq", "seats"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/waitlist/{id}/cancel":
+    post:
+      tags:
+      - waitlist
+      operationId: leaveWaitlist
+      x-permission: self
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/complaints":
+    get:
+      tags:
+      - field
+      operationId: listFieldComplaints
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - field
+      operationId: createFieldComplaint
+      x-permission: self
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"category": {"type": "string", "enum": ["SERVICE", "DELAY", "PAYMENT", "LOST_ITEM", "DRIVER", "FACILITY", "OTHER"]}, "description": {"type": "string", "minLength": 10, "maxLength": 1000, "pattern": "^[^<>\\u0000-\\u0009\\u000b-\\u001f]*$"}, "tripId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}, "required": ["category", "description"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/complaints/{id}":
+    get:
+      tags:
+      - field
+      operationId: getFieldComplaint
+      x-permission: self
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/complaints/{id}/messages":
+    post:
+      tags:
+      - field
+      operationId: replyFieldComplaint
+      x-permission: self
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"body": {"type": "string", "minLength": 2, "maxLength": 1000, "pattern": "^[^<>]*$"}}, "required": ["body"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/fleet/form-options":
+    get:
+      tags:
+      - fleet
+      operationId: vehicleFormOptions
+      x-permission: fleet.write
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/fleet/vehicles":
+    post:
+      tags:
+      - fleet
+      operationId: createVehicle
+      x-permission: fleet.write
+      description: "Bus belum bisa dijadwalkan sampai dokumen wajibnya lengkap."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"code": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]{1,39}$"}, "plateNo": {"type": "string", "pattern": "^[A-Z]{1,2} \\d{1,4} [A-Z]{1,3}$"}, "typeId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}, "branchId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}, "yearMade": {"type": "integer", "minimum": 1990, "maximum": 2100}, "odometerKm": {"type": "integer", "minimum": 0, "maximum": 5000000}, "fuelType": {"default": "DIESEL", "type": "string", "enum": ["DIESEL", "EV", "HYBRID", "CNG"]}, "chassisNo": {"type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[^\\p{Cc}<>]*$"}, "engineNo": {"type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[^\\p{Cc}<>]*$"}, "gpsDeviceId": {"type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[^\\p{Cc}<>]*$"}, "chassisBrand": {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "chassisModel": {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "bodyBuilder": {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "documents": {"default": [], "maxItems": 4, "type": "array", "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["STNK", "BLUE", "KPS", "INSURANCE"]}, "number": {"type": "string", "minLength": 3, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "issuedOn": {"type": "string", "format": "date", "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"}, "expiresOn": {"type": "string", "format": "date", "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"}}, "required": ["kind", "number", "issuedOn", "expiresOn"], "additionalProperties": false}}}, "required": ["code", "plateNo", "typeId", "branchId", "yearMade", "odometerKm"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/fleet/vehicles/{id}":
+    get:
+      tags:
+      - fleet
+      operationId: getVehicleForm
+      x-permission: fleet.write
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    put:
+      tags:
+      - fleet
+      operationId: updateVehicle
+      x-permission: fleet.write
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"code": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]{1,39}$"}, "plateNo": {"type": "string", "pattern": "^[A-Z]{1,2} \\d{1,4} [A-Z]{1,3}$"}, "typeId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}, "branchId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}, "yearMade": {"type": "integer", "minimum": 1990, "maximum": 2100}, "odometerKm": {"type": "integer", "minimum": 0, "maximum": 5000000}, "fuelType": {"default": "DIESEL", "type": "string", "enum": ["DIESEL", "EV", "HYBRID", "CNG"]}, "chassisNo": {"type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[^\\p{Cc}<>]*$"}, "engineNo": {"type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[^\\p{Cc}<>]*$"}, "gpsDeviceId": {"type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[^\\p{Cc}<>]*$"}, "chassisBrand": {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "chassisModel": {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "bodyBuilder": {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}}, "required": ["code", "plateNo", "typeId", "branchId", "yearMade", "odometerKm"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/fleet/vehicles/{id}/components":
+    post:
+      tags:
+      - fleet
+      operationId: addVehicleComponents
+      x-permission: fleet.write
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"items": {"minItems": 1, "maxItems": 30, "type": "array", "items": {"type": "object", "properties": {"category": {"type": "string", "enum": ["TIRE", "BRAKE", "ENGINE", "STEERING", "SUSPENSION", "ELECTRICAL", "SAFETY", "BODY", "OTHER"]}, "position": {"type": "string", "pattern": "^[A-Z0-9_]{2,40}$"}, "name": {"type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[^\\p{Cc}<>]*$"}, "brand": {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "partNumber": {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "specSize": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[^\\p{Cc}<>]*$"}, "installedOn": {"type": "string", "format": "date", "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"}, "installedKm": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}, "maxLifeKm": {"type": "integer", "minimum": 1, "maximum": 2000000}, "maxLifeDays": {"type": "integer", "minimum": 1, "maximum": 10000}, "measured": {"type": "number", "minimum": 0, "maximum": 100000}, "unit": {"type": "string", "minLength": 1, "maxLength": 20, "pattern": "^[^\\p{Cc}<>]*$"}, "minSafe": {"type": "number", "minimum": 0, "maximum": 100000}}, "required": ["category", "position", "name", "brand", "partNumber", "specSize", "installedOn", "installedKm"], "additionalProperties": false}}}, "required": ["items"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/network/fares/{id}/decision":
+    post:
+      tags:
+      - network
+      operationId: decideFare
+      x-permission: price.approve
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"approve": {"type": "boolean"}}, "required": ["approve"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/network/fares/{id}/retire":
+    post:
+      tags:
+      - network
+      operationId: retireFare
+      x-permission: price.approve
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/network/routes":
+    get:
+      tags:
+      - network
+      operationId: listNetworkRoutes
+      x-permission: network.write|trip.assign|price.draft
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema: {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}
+      - name: branchId
+        in: query
+        required: false
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      - name: service
+        in: query
+        required: false
+        schema: {"type": "string", "enum": ["CITY", "INTERCITY", "CROSS_BORDER", "AIRPORT", "TOURISM", "LOGISTICS", "PIONEER"]}
+      - name: page
+        in: query
+        required: false
+        schema: {"default": 1, "type": "integer", "minimum": 1, "maximum": 10000}
+      - name: size
+        in: query
+        required: false
+        schema: {"default": 25, "type": "integer", "minimum": 10, "maximum": 100}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - network
+      operationId: createRoute
+      x-permission: network.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"code": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]{1,39}$"}, "name": {"type": "string", "minLength": 3, "maxLength": 120, "pattern": "^[^\\p{Cc}<>]*$"}, "service": {"type": "string", "enum": ["CITY", "INTERCITY", "CROSS_BORDER", "AIRPORT", "TOURISM", "LOGISTICS", "PIONEER"]}, "branchId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}, "distanceKm": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 10000}, {"type": "null"}]}, "seatSelection": {"type": "boolean"}, "passportRequired": {"default": false, "type": "boolean"}, "active": {"default": true, "type": "boolean"}, "stops": {"minItems": 2, "maxItems": 60, "type": "array", "items": {"type": "object", "properties": {"stopId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}, "offsetMin": {"type": "integer", "minimum": 0, "maximum": 10000}, "pickup": {"type": "boolean"}, "dropoff": {"type": "boolean"}}, "required": ["stopId", "offsetMin", "pickup", "dropoff"], "additionalProperties": false}}}, "required": ["code", "name", "service", "branchId", "distanceKm", "seatSelection", "stops"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/network/routes/{id}":
+    get:
+      tags:
+      - network
+      operationId: getNetworkRoute
+      x-permission: network.write|trip.assign|price.draft
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    put:
+      tags:
+      - network
+      operationId: updateRoute
+      x-permission: network.write
+      description: "Urutan halte terkunci setelah rute punya perjalanan."
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"code": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]{1,39}$"}, "name": {"type": "string", "minLength": 3, "maxLength": 120, "pattern": "^[^\\p{Cc}<>]*$"}, "service": {"type": "string", "enum": ["CITY", "INTERCITY", "CROSS_BORDER", "AIRPORT", "TOURISM", "LOGISTICS", "PIONEER"]}, "branchId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}, "distanceKm": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 10000}, {"type": "null"}]}, "seatSelection": {"type": "boolean"}, "passportRequired": {"default": false, "type": "boolean"}, "active": {"default": true, "type": "boolean"}, "stops": {"minItems": 2, "maxItems": 60, "type": "array", "items": {"type": "object", "properties": {"stopId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}, "offsetMin": {"type": "integer", "minimum": 0, "maximum": 10000}, "pickup": {"type": "boolean"}, "dropoff": {"type": "boolean"}}, "required": ["stopId", "offsetMin", "pickup", "dropoff"], "additionalProperties": false}}}, "required": ["code", "name", "service", "branchId", "distanceKm", "seatSelection", "stops"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/network/routes/{id}/fares":
+    post:
+      tags:
+      - network
+      operationId: draftFare
+      x-permission: price.draft
+      description: "Langsung menunggu persetujuan; dipakai menjual setelah disahkan."
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"classCode": {"type": "string", "maxLength": 20}, "fromStopId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}, "toStopId": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}, "amount": {"type": "integer", "minimum": 1000, "maximum": 100000000}, "floor": {"type": "integer", "minimum": 1000, "maximum": 100000000}, "ceiling": {"type": "integer", "minimum": 1000, "maximum": 100000000}, "validFrom": {"type": "string", "format": "date", "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"}, "validTo": {"anyOf": [{"type": "string", "format": "date", "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"}, {"type": "null"}]}}, "required": ["classCode", "fromStopId", "toStopId", "amount", "floor", "ceiling", "validFrom", "validTo"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/network/stops":
+    get:
+      tags:
+      - network
+      operationId: listStops
+      x-permission: network.write|trip.assign|price.draft
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema: {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}
+      - name: page
+        in: query
+        required: false
+        schema: {"default": 1, "type": "integer", "minimum": 1, "maximum": 10000}
+      - name: size
+        in: query
+        required: false
+        schema: {"default": 25, "type": "integer", "minimum": 10, "maximum": 100}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - network
+      operationId: createStop
+      x-permission: network.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"code": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]{1,39}$"}, "name": {"type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[^\\p{Cc}<>]*$"}, "kind": {"type": "string", "enum": ["TERMINAL", "POOL", "STATION", "AIRPORT", "REST_AREA", "PORT", "BORDER", "STOP"]}, "city": {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "address": {"type": "string", "minLength": 3, "maxLength": 200, "pattern": "^[^\\p{Cc}<>]*$"}, "timezone": {"type": "string", "enum": ["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura", "Asia/Kuching", "Asia/Dili"]}, "lat": {"type": "number", "minimum": -90, "maximum": 90}, "lng": {"type": "number", "minimum": -180, "maximum": 180}, "active": {"default": true, "type": "boolean"}}, "required": ["code", "name", "kind", "city", "timezone", "lat", "lng"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/network/stops/{id}":
+    get:
+      tags:
+      - network
+      operationId: getStop
+      x-permission: network.write
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid"}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    put:
+      tags:
+      - network
+      operationId: updateStop
+      x-permission: network.write
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"code": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]{1,39}$"}, "name": {"type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[^\\p{Cc}<>]*$"}, "kind": {"type": "string", "enum": ["TERMINAL", "POOL", "STATION", "AIRPORT", "REST_AREA", "PORT", "BORDER", "STOP"]}, "city": {"type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "address": {"type": "string", "minLength": 3, "maxLength": 200, "pattern": "^[^\\p{Cc}<>]*$"}, "timezone": {"type": "string", "enum": ["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura", "Asia/Kuching", "Asia/Dili"]}, "lat": {"type": "number", "minimum": -90, "maximum": 90}, "lng": {"type": "number", "minimum": -180, "maximum": 180}, "active": {"default": true, "type": "boolean"}}, "required": ["code", "name", "kind", "city", "timezone", "lat", "lng"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/notifications":
+    get:
+      tags:
+      - notifications
+      operationId: listStaffNotifications
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/notifications/read":
+    post:
+      tags:
+      - notifications
+      operationId: readStaffNotifications
+      x-permission: self
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[SP][\\w-]{1,40}$"}}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/live/positions":
+    get:
+      tags:
+      - ops
+      operationId: liveFleetPositions
+      x-permission: map.read
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/live/snapshot":
+    get:
+      tags:
+      - ops
+      operationId: liveFleetSnapshot
+      x-permission: map.read
+      parameters:
+      - name: branchId
+        in: query
+        required: false
+        schema: {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}
+      - name: route
+        in: query
+        required: false
+        schema: {"type": "string", "pattern": "^[\\w-]{1,40}$"}
+      - name: status
+        in: query
+        required: false
+        schema: {"type": "string", "enum": ["ON_TIME", "LATE", "BLOCKED", "STALE", "IDLE"]}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ws-ticket":
+    post:
+      tags:
+      - ws-ticket
+      operationId: createSocketTicket
+      x-permission: self
+      description: "Tiket sekali pakai 30 detik untuk membuka /staff/v1/ws dari browser."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/auth/logout":
+    post:
+      tags:
+      - auth
+      operationId: logout
+      x-permission: self
+      description: Sesi mati saat itu juga
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/bookings":
+    get:
+      tags:
+      - booking
+      operationId: listMyBookings
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+      - booking
+      operationId: createBooking
+      x-permission: self
+      description: Kursi ditahan sampai expiresAt. Harga dihitung ulang server; bila
+        berbeda dari expectedTotal, jawab 409 PRICE_CHANGED.
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/BookingCreate"
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Booking"
+        '409':
+          "$ref": "#/components/responses/Error"
+        '422':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/bookings/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - booking
+      operationId: getBooking
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Booking"
+        '404':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/bookings/{id}/cancel":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - booking
+      operationId: cancelPendingBooking
+      x-permission: self
+      description: Melepas kursi yang belum dibayar
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/bookings/{id}/payments":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - payment
+      operationId: startPayment
+      x-permission: self
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: Instruksi bayar
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/me":
+    get:
+      tags:
+      - account
+      operationId: getMe
+      x-permission: self
+      description: Profil penumpang
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/me/notifications":
+    get:
+      tags:
+      - account
+      operationId: listNotifications
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+  "/customer/v1/tickets/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - booking
+      operationId: getTicket
+      x-permission: self
+      description: Berisi QR bertanda tangan
+      responses:
+        '200':
+          description: OK
+  "/customer/v1/tickets/{id}/live":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - booking
+      operationId: trackMyBus
+      x-permission: self
+      description: Hanya dari 60 menit sebelum berangkat sampai tiba.
+      responses:
+        '200':
+          description: OK
+        '403':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/tickets/{id}/refund":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - booking
+      operationId: requestRefund
+      x-permission: self
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/tickets/{id}/refund-quote":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - booking
+      operationId: quoteRefund
+      x-permission: self
+      responses:
+        '200':
+          description: Hasil sales.refund_quote
+  "/public/v1/auth/otp":
+    post:
+      tags:
+      - auth
+      operationId: requestOtp
+      x-permission: public
+      description: Penumpang masuk dengan nomor HP dan kode sekali pakai. Jawaban
+        selalu sama agar nomor terdaftar tidak bisa ditebak. demoCode selalu null, kecuali
+        di demo lokal (DEMO_NO_OTP) supaya kode tidak perlu diketik.
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/auth/otp/verify":
+    post:
+      tags:
+      - auth
+      operationId: verifyOtp
+      x-permission: public
+      description: Menukar kode dengan sesi
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/auth/refresh":
+    post:
+      tags:
+      - auth
+      operationId: refresh
+      x-permission: public
+      description: Refresh token berganti tiap dipakai. Token lama yang dipakai lagi
+        mematikan seluruh sesi.
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/charter/requests":
+    post:
+      tags:
+      - charter
+      operationId: requestCharter
+      summary: Ajukan sewa bus
+      x-permission: public
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+      responses:
+        '201':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/public/v1/counters":
+    get:
+      tags:
+      - catalog
+      operationId: listCounters
+      x-permission: public
+      responses:
+        '200':
+          description: OK
+  "/public/v1/health":
+    get:
+      tags:
+      - catalog
+      operationId: health
+      x-permission: public
+      description: Pemeriksaan hidup
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/meta":
+    get:
+      tags:
+      - catalog
+      operationId: getMeta
+      x-permission: public
+      description: Batas, pilihan, dan daftar RC. Aplikasi tidak menulis angka ini
+        sendiri.
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/map/tiles/{z}/{x}/{y}":
+    parameters:
+    - name: z
+      in: path
+      required: true
+      schema:
+        type: integer
+    - name: x
+      in: path
+      required: true
+      schema:
+        type: integer
+    - name: y
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      tags:
+      - catalog
+      operationId: getMapTile
+      summary: Petak peta jalan Indonesia (vektor MVT)
+      x-permission: public
+      responses:
+        '200':
+          description: Berkas petak peta
+        default:
+          "$ref": "#/components/responses/Error"
+  "/public/v1/map/buses":
+    get:
+      tags:
+      - catalog
+      operationId: listLiveBuses
+      summary: Bus reguler yang sedang di jalan, tanpa kode bus dan nomor polisi
+      x-permission: public
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/public/v1/map/buses/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - catalog
+      operationId: getLiveBus
+      summary: Jalur, halte, dan posisi satu bus di peta umum
+      x-permission: public
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/map/tiles/{z}/{x}/{y}":
+    parameters:
+    - name: z
+      in: path
+      required: true
+      schema:
+        type: integer
+    - name: x
+      in: path
+      required: true
+      schema:
+        type: integer
+    - name: y
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      tags:
+      - field
+      operationId: getFieldMapTile
+      summary: Petak peta jalan untuk aplikasi driver
+      x-permission: trip.operate
+      responses:
+        '200':
+          description: Berkas petak peta
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/trips/{id}/map":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - field
+      operationId: getDutyMap
+      summary: Jalur perjalanan yang ditugaskan ke driver ini
+      x-permission: trip.operate
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/public/v1/promos/{id}/image":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - catalog
+      operationId: getPromoImage
+      x-permission: public
+      responses:
+        '200':
+          description: Berkas gambar
+  "/public/v1/promos":
+    get:
+      tags:
+      - catalog
+      operationId: listPromos
+      x-permission: public
+      responses:
+        '200':
+          description: OK
+  "/public/v1/routes":
+    get:
+      tags:
+      - catalog
+      operationId: listRoutes
+      x-permission: public
+      responses:
+        '200':
+          description: OK
+  "/public/v1/search/places":
+    get:
+      tags:
+      - catalog
+      operationId: searchPlaces
+      x-permission: public
+      description: >-
+        Saran tempat dari ketikan. Kota dan halte yang dilewati bus tampil lebih dulu beserta jumlah rutenya.
+        Tempat lain diarahkan ke halte terdekat. Tanpa q, isinya tujuan dengan rute terbanyak.
+        Bila other diisi, hanya yang tersambung langsung dengan tempat itu.
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+          maxLength: 40
+      - name: side
+        in: query
+        schema:
+          type: string
+          enum: [from, to]
+          default: to
+      - name: other
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+  "/public/v1/trips":
+    get:
+      tags:
+      - catalog
+      operationId: searchTrips
+      x-permission: public
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: passengers
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 4
+          default: 1
+      responses:
+        '200':
+          description: Termasuk yang penuh atau sudah berangkat dengan status jelas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/TripCard"
+  "/public/v1/trips/{id}/quote":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - catalog
+      operationId: quoteTrip
+      x-permission: public
+      description: Rincian harga lengkap untuk jumlah penumpang, tambahan, dan promo.
+        Aplikasi hanya menampilkan.
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/trips/{id}/seats":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - catalog
+      operationId: getSeatMap
+      x-permission: public
+      parameters:
+      - name: fromSeq
+        in: query
+        required: true
+        schema:
+          type: integer
+      - name: toSeq
+        in: query
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SeatMap"
+  "/staff/v1/admin/audit-logs":
+    get:
+      tags:
+      - admin
+      operationId: listAuditLogs
+      x-permission: audit.read
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/admin/dashboard":
+    get:
+      tags:
+      - admin
+      operationId: executiveDashboard
+      x-permission: report.read
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/admin/refunds":
+    get:
+      tags:
+      - admin
+      operationId: listRefunds
+      x-permission: refund.approve|refund.request
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+      - admin
+      operationId: requestRefundForCustomer
+      x-permission: refund.request
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+  "/staff/v1/admin/refunds/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - admin
+      operationId: getRefund
+      x-permission: refund.approve|refund.request
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/admin/refunds/{id}/account":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - admin
+      operationId: revealRefundAccount
+      x-permission: refund.approve
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/refunds/{id}/decision":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - admin
+      operationId: decideRefund
+      x-permission: refund.approve
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/refunds/{id}/paid":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - admin
+      operationId: markRefundPaid
+      x-permission: refund.approve
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/settings":
+    get:
+      tags:
+      - admin
+      operationId: listSettings
+      x-permission: setting.write
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/admin/settings/{key}":
+    parameters:
+    - name: key
+      in: path
+      required: true
+      schema:
+        type: string
+    put:
+      tags:
+      - admin
+      operationId: updateSetting
+      x-permission: setting.write
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/admin/tickets/search":
+    post:
+      tags:
+      - admin
+      operationId: findTickets
+      x-permission: ticket.read
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/tickets/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - admin
+      operationId: getTicketForStaff
+      x-permission: refund.request
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/admin/users":
+    get:
+      tags:
+      - admin
+      operationId: listStaff
+      x-permission: user.manage
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+      - admin
+      operationId: createStaff
+      x-permission: user.manage
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+  "/staff/v1/admin/users/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - admin
+      operationId: getStaff
+      x-permission: user.manage
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/admin/users/{id}/mfa-reset":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - admin
+      operationId: resetStaffMfa
+      x-permission: user.manage
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/users/{id}/password-reset":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - admin
+      operationId: resetStaffPassword
+      x-permission: user.manage
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/users/{id}/roles":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    put:
+      tags:
+      - admin
+      operationId: setStaffRoles
+      x-permission: user.manage
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/admin/users/{id}/status":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - admin
+      operationId: setStaffStatus
+      x-permission: user.manage
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/auth/login":
+    post:
+      tags:
+      - auth
+      operationId: staffLogin
+      x-permission: public
+      description: Kata sandi + kode TOTP
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/auth/logout":
+    post:
+      tags:
+      - auth
+      operationId: staffLogout
+      x-permission: self
+      description: Sesi mati saat itu juga
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/auth/mfa/setup":
+    post:
+      tags:
+      - auth
+      operationId: setupMfa
+      x-permission: self
+      description: Membuat rahasia TOTP untuk pertama kali
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/auth/mfa/verify":
+    post:
+      tags:
+      - auth
+      operationId: verifyMfa
+      x-permission: self
+      description: Mengaktifkan TOTP
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/auth/password":
+    post:
+      tags:
+      - auth
+      operationId: changePassword
+      x-permission: self
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/auth/refresh":
+    post:
+      tags:
+      - auth
+      operationId: staffRefresh
+      x-permission: public
+      description: Sama dengan refresh penumpang
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/charter/requests/{id}/quotes":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - charter
+      operationId: createCharterQuote
+      x-permission: charter.manage
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+  "/staff/v1/complaints/{id}/messages":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - care
+      operationId: staffReplyComplaint
+      x-permission: complaint.manage|complaint.escalate
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+  "/staff/v1/counter/bookings":
+    post:
+      tags:
+      - counter
+      operationId: sellAtCounter
+      x-permission: ticket.sell
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/BookingCreate"
+      responses:
+        '201':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/counter/bookings/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - counter
+      operationId: getCounterBooking
+      x-permission: ticket.sell
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/counter/desk":
+    get:
+      tags:
+      - counter
+      operationId: getCounterDesk
+      x-permission: ticket.sell
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/counter/sessions":
+    post:
+      tags:
+      - counter
+      operationId: openCashSession
+      x-permission: ticket.sell
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+    get:
+      tags:
+      - counter
+      operationId: listCashSessions
+      x-permission: ticket.sell|cash.approve
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/counter/sessions/{id}/approve":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - counter
+      operationId: approveCashSession
+      x-permission: cash.approve
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/counter/sessions/{id}/close":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - counter
+      operationId: closeCashSession
+      x-permission: ticket.sell
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/counter/trips":
+    get:
+      tags:
+      - counter
+      operationId: searchCounterTrips
+      x-permission: ticket.sell
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/counter/trips/{id}/quote":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - counter
+      operationId: counterQuote
+      x-permission: ticket.sell
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/counter/trips/{id}/seats":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - counter
+      operationId: counterSeatMap
+      x-permission: ticket.sell
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/field/checklists":
+    get:
+      tags:
+      - field
+      operationId: listChecklists
+      x-permission: inspection.submit
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/field/incidents":
+    post:
+      tags:
+      - field
+      operationId: reportIncident
+      x-permission: incident.report
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+  "/staff/v1/field/inspections":
+    post:
+      tags:
+      - field
+      operationId: submitInspection
+      x-permission: inspection.submit
+      description: clientUuid dari HP; kirim ulang menghasilkan jawaban yang sama.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/InspectionSubmit"
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    enum:
+                    - PASS
+                    - MINOR
+                    - CRITICAL
+                  vehicleHeld:
+                    type: boolean
+        '422':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/positions":
+    post:
+      tags:
+      - field
+      operationId: pushPositions
+      x-permission: trip.operate
+      description: Cadangan bila GPS bus mati. Hanya saat perjalanan berlangsung.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/PushPositionsRequest"
+      responses:
+        '202':
+          description: OK
+  "/staff/v1/field/today":
+    get:
+      tags:
+      - field
+      operationId: fieldToday
+      x-permission: self
+      description: Tugas hari ini sesuai peran; disimpan di HP untuk dipakai tanpa
+        internet.
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/field/trips/{id}/confirm":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - field
+      operationId: confirmDuty
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/field/trips/{id}/manifest":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - field
+      operationId: getManifest
+      x-permission: ticket.scan
+      description: Nama dan kursi saja. Tanpa NIK dan telepon.
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/field/trips/{id}/scans":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - field
+      operationId: syncScans
+      x-permission: ticket.scan
+      description: Kumpulan pemindaian termasuk yang dibuat tanpa internet
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: Hasil per tiket
+  "/staff/v1/field/trips/{id}/status":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - field
+      operationId: setTripStatus
+      x-permission: trip.operate
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/uploads":
+    post:
+      tags:
+      - field
+      operationId: uploadPhoto
+      x-permission: inspection.submit
+      description: Unggah foto temuan (JPEG, maks 1,5 MB) sebelum mengirim pemeriksaan.
+        Disimpan terenkripsi. clientUuid yang sama tidak menggandakan.
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+  "/staff/v1/findings":
+    get:
+      tags:
+      - maintenance
+      operationId: listFindings
+      x-permission: inspection.read
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/findings/{id}/photo":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - maintenance
+      operationId: getFindingPhoto
+      x-permission: inspection.read
+      description: Foto bukti temuan (image/jpeg).
+      responses:
+        '200':
+          description: Berkas JPEG
+  "/staff/v1/findings/{id}/media":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - maintenance
+      operationId: uploadFindingMedia
+      x-permission: inspection.submit|workorder.write
+      description: Unggah bukti foto atau video (Before/After) untuk temuan audit
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: Created
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/findings/{id}/media/{mediaId}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    - name: mediaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      tags:
+      - maintenance
+      operationId: getFindingMedia
+      x-permission: inspection.read
+      description: Unduh bukti foto atau video audit
+      responses:
+        '200':
+          description: Berkas gambar atau video
+  "/staff/v1/findings/{id}/fix":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - maintenance
+      operationId: fixFinding
+      x-permission: workorder.write
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+      description: Mekanik menandai selesai diperbaiki. Pengesahan oleh orang lain.
+  "/staff/v1/findings/{id}/verify":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - maintenance
+      operationId: verifyFinding
+      x-permission: finding.verify
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/inspections/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - maintenance
+      operationId: getInspectionDetail
+      x-permission: inspection.read
+      description: Rincian hasil checklist per butir pemeriksaan
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/me":
+    get:
+      tags:
+      - account
+      operationId: staffMe
+      x-permission: self
+      description: Profil, peran, izin, dan cabang
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/attention":
+    get:
+      tags:
+      - ops
+      operationId: tripsNeedingAttention
+      x-permission: trip.read
+      description: ops.v_trip_attention
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/ops/safety-warnings":
+    get:
+      tags:
+      - ops
+      operationId: operatingSafetyWarnings
+      x-permission: map.read
+      description: Daftar armada yang tetap beroperasi di bawah ambang kelaikan keselamatan
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/ops/incidents/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: getIncident
+      summary: Laporan driver beserta bus lain yang akan lewat
+      x-permission: incident.manage
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/live":
+    get:
+      tags:
+      - ops
+      operationId: liveFleet
+      x-permission: map.read
+      description: Potret awal; pembaruan lewat SSE /ops/live/stream
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/LivePosition"
+  "/staff/v1/ops/network":
+    get:
+      tags:
+      - ops
+      operationId: networkMap
+      x-permission: map.read
+      description: Jalur pergi dan pulang, koridor bersama, nama jalan, halte, dan hasil
+        pencocokan dengan daftar rute DAMRI. Garis sudah disederhanakan server
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/ops/live/vehicles/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: liveVehicle
+      x-permission: map.read
+      description: Rincian satu bus di peta termasuk jalur penuh, halte, kru, dan
+        isi bus
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/ops/trips":
+    get:
+      tags:
+      - ops
+      operationId: listTrips
+      x-permission: trip.read
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+      - ops
+      operationId: createTrip
+      x-permission: trip.assign
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trip-board":
+    get:
+      tags:
+      - ops
+      operationId: tripBoard
+      x-permission: trip.read
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/ops/trips/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: getTrip
+      x-permission: trip.read
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/ops/trips/{id}/changes/preview":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - ops
+      operationId: previewTripChange
+      x-permission: trip.assign|trip.price|trip.cancel
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trips/{id}/changes":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - ops
+      operationId: changeTrip
+      x-permission: trip.assign|trip.price|trip.cancel
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trips/{id}/seat-moves":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - ops
+      operationId: moveSeat
+      x-permission: trip.assign
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trips/{id}/guests":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - ops
+      operationId: setTripGuests
+      x-permission: trip.assign
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trip-groups":
+    post:
+      tags:
+      - ops
+      operationId: createTripGroup
+      x-permission: trip.assign
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trip-groups/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: getTripGroup
+      x-permission: trip.read
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/ops/trip-groups/{id}/cancel":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - ops
+      operationId: cancelTripGroup
+      x-permission: trip.cancel
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trips/{id}/replacement-vehicles":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: findReplacementVehicles
+      x-permission: trip.assign
+      description: Bus laik jalan
+      kosong di jam itu:
+      dan punya semua kursi yang sudah terjual.:
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/promos":
+    get:
+      tags:
+      - pricing
+      operationId: listStaffPromos
+      x-permission: promo.write|promo.approve
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+      - pricing
+      operationId: draftPromo
+      x-permission: promo.write
+      description: Harga promo dihitung database. Harga asli tidak boleh di atas tarif sah.
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/promos/options":
+    get:
+      tags:
+      - pricing
+      operationId: promoOptions
+      x-permission: promo.write
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/promos/preview":
+    post:
+      tags:
+      - pricing
+      operationId: previewPromo
+      x-permission: promo.write
+      description: Harga promo dan tarif acuan. Tidak menyimpan apa pun.
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/promos/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - pricing
+      operationId: getStaffPromo
+      x-permission: promo.write|promo.approve
+      responses:
+        '200':
+          description: OK
+    put:
+      tags:
+      - pricing
+      operationId: updatePromo
+      x-permission: promo.write
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/promos/{id}/submit":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - pricing
+      operationId: submitPromo
+      x-permission: promo.write
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/promos/{id}/decision":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - pricing
+      operationId: decidePromo
+      x-permission: promo.approve
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/promos/{id}/stop":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - pricing
+      operationId: stopPromo
+      x-permission: promo.write
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/promos/{id}/visibility":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - pricing
+      operationId: setPromoVisibility
+      x-permission: promo.write
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/promos/{id}/image":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - pricing
+      operationId: uploadPromoImage
+      x-permission: promo.write
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+    get:
+      tags:
+      - pricing
+      operationId: getStaffPromoImage
+      x-permission: promo.write|promo.approve
+      responses:
+        '200':
+          description: Berkas gambar
+  "/staff/v1/price-rules":
+    get:
+      tags:
+      - pricing
+      operationId: listPriceRules
+      x-permission: price.draft|price.approve
+      responses:
+        '200':
+          description: OK
+    post:
+      tags:
+      - pricing
+      operationId: draftPriceRule
+      x-permission: price.draft
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+  "/staff/v1/price-rules/simulate":
+    post:
+      tags:
+      - pricing
+      operationId: simulatePriceRule
+      x-permission: price.draft|price.approve
+      description: Harga sebelum dan sesudah untuk contoh perjalanan. Tidak menyimpan
+        apa pun.
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/price-rules/{id}/decision":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - pricing
+      operationId: decidePriceRule
+      x-permission: price.approve
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/price-rules/{id}/submit":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - pricing
+      operationId: submitPriceRule
+      x-permission: price.draft
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/vehicle-holds/{id}/release":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - maintenance
+      operationId: releaseHold
+      x-permission: hold.release
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/vehicles":
+    get:
+      tags:
+      - fleet
+      operationId: listVehicles
+      x-permission: fleet.read
+      responses:
+        '200':
+          description: Termasuk skor risiko dan alasan terkunci
+  "/staff/v1/vehicles/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - fleet
+      operationId: getVehicle
+      x-permission: fleet.read
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/vehicles/retired":
+    get:
+      tags:
+      - fleet
+      operationId: listRetiredVehicles
+      x-permission: fleet.read
+      responses:
+        '200':
+          description: OK
+  "/staff/v1/vehicles/{id}/actions/preview":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - fleet
+      operationId: previewVehicleAction
+      x-permission: fleet.write|fleet.retire|hold.release
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: Dampak tanpa menyimpan
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/vehicles/{id}/actions":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - fleet
+      operationId: getVehicleActions
+      x-permission: fleet.read
+      responses:
+        '200':
+          description: Pilihan formulir dan tindakan yang boleh
+    post:
+      tags:
+      - fleet
+      operationId: applyVehicleAction
+      x-permission: fleet.write|fleet.retire|hold.release
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: Servis, parkir, kunci, pensiun, cabang, kursi, driver, dokumen,
+            komponen, jadwal servis, dan minta audit
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/vehicles/{id}/findings":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - fleet
+      operationId: createFinding
+      x-permission: finding.verify
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: Temuan kritis langsung mengunci bus
+        '409':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/vehicles/{id}/photo":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - fleet
+      operationId: uploadVehiclePhoto
+      x-permission: fleet.write
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        '409':
+          "$ref": "#/components/responses/Error"
+    get:
+      tags:
+      - fleet
+      operationId: getVehiclePhoto
+      x-permission: fleet.read
+      responses:
+        '200':
+          description: Berkas gambar
+  "/webhook/v1/payments/{provider}":
+    parameters:
+    - name: provider
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      tags:
+      - payment
+      operationId: paymentWebhook
+      x-permission: signature
+      security: []
+      description: Verifikasi tanda tangan dulu lalu panggil sales.confirm_payment.
+        Selalu 200 bila tanda tangan sah.
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        '401':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/tickets/check":
+    post:
+      tags:
+      - sales
+      operationId: checkTicket
+      summary: Status pesanan dari kode dan 4 angka terakhir HP. Data disamarkan
+      x-permission: public
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/public/v1/complaints":
+    post:
+      tags:
+      - care
+      operationId: createPublicComplaint
+      summary: Buat pengaduan tanpa akun
+      x-permission: public
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      parameters:
+      - "$ref": "#/components/parameters/Idem"
+      responses:
+        '201':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/public/v1/complaints/track":
+    post:
+      tags:
+      - care
+      operationId: trackComplaint
+      summary: Lacak pengaduan dengan kode dan 4 angka terakhir HP
+      x-permission: public
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/public/v1/charter/track":
+    post:
+      tags:
+      - charter
+      operationId: trackCharter
+      summary: Cek penawaran sewa
+      x-permission: public
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/public/v1/fleet-classes":
+    get:
+      tags:
+      - fleet
+      operationId: listFleetClasses
+      summary: Kelas bus dan fasilitasnya
+      x-permission: public
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/transactions/search":
+    post:
+      tags:
+      - report
+      operationId: searchTransactions
+      summary: Transaksi, ringkasan, dan rincian sesuai penyaring
+      x-permission: transaction.read
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/reports/export":
+    get:
+      tags:
+      - report
+      operationId: exportReport
+      summary: CSV atau XLSX; setiap ekspor tercatat
+      x-permission: report.export
+      responses:
+        '200':
+          description: OK
+          content:
+            text/csv:
+              schema:
+                type: string
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/export-logs":
+    get:
+      tags:
+      - report
+      operationId: listExportLogs
+      summary: Siapa mengekspor apa
+      x-permission: audit.read
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/branches":
+    get:
+      tags:
+      - admin
+      operationId: listBranches
+      summary: Daftar cabang
+      x-permission: setting.write
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - admin
+      operationId: createBranch
+      summary: Tambah cabang
+      x-permission: setting.write
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/complaints/search":
+    post:
+      tags:
+      - care
+      operationId: listComplaints
+      summary: Kotak masuk pengaduan
+      x-permission: complaint.manage|complaint.escalate
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/complaints/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - care
+      operationId: getComplaint
+      summary: Rincian dan percakapan
+      x-permission: complaint.manage|complaint.escalate
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/complaints/{id}/status":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - care
+      operationId: setComplaintStatus
+      summary: Ubah status
+      x-permission: complaint.manage|complaint.escalate
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/complaints/{id}/escalate":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - care
+      operationId: escalateComplaint
+      summary: Manajer mengambil alih
+      x-permission: complaint.escalate
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/charter/requests/search":
+    post:
+      tags:
+      - charter
+      operationId: listCharterRequests
+      summary: Kotak masuk sewa
+      x-permission: charter.manage|charter.approve
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/charter/requests/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - charter
+      operationId: getCharterRequest
+      summary: Rincian dan penawaran
+      x-permission: charter.manage|charter.approve
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/charter/quotes/{id}/decision":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - charter
+      operationId: decideCharterQuote
+      summary: Setujui atau tolak penawaran
+      x-permission: charter.approve
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trips/{id}/manifest":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: getTripManifest
+      summary: Daftar penumpang untuk dicetak
+      x-permission: trip.operate
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/drivers":
+    get:
+      tags:
+      - ops
+      operationId: listDrivers
+      summary: Daftar driver, tugas, dan SIM
+      x-permission: driver.read
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - ops
+      operationId: createDriver
+      summary: Tambah driver beserta akunnya
+      x-permission: driver.manage
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/drivers/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: getDriver
+      summary: Rincian driver dan riwayat tugas
+      x-permission: driver.read
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+    put:
+      tags:
+      - ops
+      operationId: updateDriver
+      summary: Ubah SIM, cabang, bus tetap, dan status bertugas
+      x-permission: driver.manage
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trip-options":
+    get:
+      tags:
+      - ops
+      operationId: tripOptions
+      summary: Bus dan driver yang bisa dipakai untuk rute dan jam ini
+      x-permission: trip.assign
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trips/{id}/drivers":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: findTripDrivers
+      summary: Pilihan driver untuk perjalanan
+      x-permission: trip.assign
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/auditors":
+    get:
+      tags:
+      - fleet
+      operationId: listAuditors
+      summary: Auditor dan bus yang paling perlu diperiksa
+      x-permission: inspection.read
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trip-audits":
+    get:
+      tags:
+      - ops
+      operationId: listTripAudits
+      summary: Audit KM dan rute tiap perjalanan yang sudah selesai
+      x-permission: tripaudit.read
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trip-audits/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: getTripAudit
+      summary: KM driver, KM GPS, jejak, kejanggalan, dan penjelasannya
+      x-permission: tripaudit.read
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/trip-audits/{id}/decision":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - ops
+      operationId: decideTripAudit
+      summary: Tanya driver, terima, atau catat pelanggaran
+      x-permission: tripaudit.decide
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/odometer-readings/{id}/photo":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: getOdometerPhoto
+      summary: Foto odometer dari driver
+      x-permission: tripaudit.read
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/vehicles/{id}/fitness":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - fleet
+      operationId: getFitness
+      summary: Kelaikan bus, dasar pemeriksaan, dan riwayat penilaian
+      x-permission: inspection.read
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - fleet
+      operationId: judgeFitness
+      summary: Auditor menyatakan bus layak, layak dengan catatan, atau tidak layak
+      x-permission: fitness.decide
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/trips/{id}/odometer":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - field
+      operationId: recordOdometer
+      summary: Driver mencatat KM awal atau akhir dengan foto
+      x-permission: trip.operate
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/trips/{id}/explanation":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - field
+      operationId: explainTrip
+      summary: Driver menjawab pertanyaan Auditor
+      x-permission: trip.operate
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/queue":
+    get:
+      tags:
+      - ops
+      operationId: responseQueue
+      summary: 'Antrean butuh respons: SOS, bus bermasalah, jalan tertutup, terlambat,
+        sinyal hilang, pesan driver'
+      x-permission: incident.manage
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/vehicles/{id}/crew":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: getCrewThread
+      summary: Driver bus ini, nomor teleponnya, dan percakapannya
+      x-permission: incident.manage
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/crew-messages":
+    post:
+      tags:
+      - ops
+      operationId: sendCrewMessage
+      summary: Kirim pesan ke satu bus, satu rute, atau satu cabang
+      x-permission: incident.manage
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/crew-messages/{id}/handled":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - ops
+      operationId: handleCrewMessage
+      summary: Tandai pesan sudah ditangani
+      x-permission: incident.manage
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/incidents/{id}/photo":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - ops
+      operationId: getIncidentPhoto
+      summary: Foto laporan driver
+      x-permission: incident.manage
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/ops/incidents/{id}/handle":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - ops
+      operationId: handleIncident
+      summary: Tangani, kirim bantuan, atau selesaikan laporan
+      x-permission: incident.manage
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/expenses":
+    get:
+      tags:
+      - finance
+      operationId: listExpenses
+      summary: Penggantian biaya driver
+      x-permission: expense.check|expense.approve
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/expenses/{id}":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - finance
+      operationId: getExpense
+      summary: Satu pengajuan biaya
+      x-permission: expense.check|expense.approve
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/expenses/{id}/photo":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    get:
+      tags:
+      - finance
+      operationId: getExpensePhoto
+      summary: Foto nota
+      x-permission: expense.check|expense.approve
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/admin/expenses/{id}/decision":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - finance
+      operationId: decideExpense
+      summary: Periksa, tolak, sahkan, atau catat pembayaran
+      x-permission: expense.check|expense.approve
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/inbox":
+    get:
+      tags:
+      - field
+      operationId: fieldInbox
+      summary: Pesan kantor untuk driver ini; membuka berarti diterima
+      x-permission: trip.operate
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/messages":
+    post:
+      tags:
+      - field
+      operationId: sendFieldMessage
+      summary: Driver mengirim pesan ke kantor
+      x-permission: trip.operate
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/messages/{id}/confirm":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - field
+      operationId: confirmFieldMessage
+      summary: Driver menjawab Siap
+      x-permission: trip.operate
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/trips/{id}/decline":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - field
+      operationId: declineDuty
+      summary: Driver menolak tugas dengan alasan
+      x-permission: trip.operate
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/trips/{id}/events":
+    parameters:
+    - "$ref": "#/components/parameters/Id"
+    post:
+      tags:
+      - field
+      operationId: addTripEvent
+      summary: Tiba di halte, mulai istirahat, selesai istirahat
+      x-permission: trip.operate
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/field/expenses":
+    get:
+      tags:
+      - field
+      operationId: listMyExpenses
+      summary: Biaya yang diajukan driver ini
+      x-permission: expense.claim
+      responses:
+        '200':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - field
+      operationId: claimExpense
+      summary: Ajukan penggantian biaya dengan foto nota
+      x-permission: expense.claim
+      requestBody:
+        "$ref": "#/components/requestBodies/Json"
+      responses:
+        '201':
+          description: OK
+        default:
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/bookings/{id}/skip-payment":
+    post:
+      tags:
+      - booking
+      operationId: skipPayment
+      x-permission: self
+      description: "Hanya ada di APP_ENV=local. Menganggap pesanan sudah dibayar."
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      - "$ref": "#/components/parameters/Idem"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/charter/requests/{id}/deposit-offers":
+    post:
+      tags:
+      - charter
+      operationId: offerCharterDeposit
+      x-permission: self
+      description: "Menawar uang muka. Uang muka yang berlaku tetap bisa dibayar selama ditinjau."
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"amount": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}, "reason": {"type": "string", "minLength": 5, "maxLength": 200, "pattern": "^[^\\p{Cc}<>]*$"}}, "required": ["amount", "reason"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/charter/requests/{id}/payments":
+    post:
+      tags:
+      - charter
+      operationId: payCharter
+      x-permission: self
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      - "$ref": "#/components/parameters/Idem"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"method": {"type": "string", "maxLength": 20}}, "required": ["method"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/charter/requests/{id}/skip-payment":
+    post:
+      tags:
+      - charter
+      operationId: skipCharterPayment
+      x-permission: self
+      description: "Hanya ada di APP_ENV=local."
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      - "$ref": "#/components/parameters/Idem"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/chat":
+    get:
+      tags:
+      - chat
+      operationId: getMyChat
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/chat/messages":
+    post:
+      tags:
+      - chat
+      operationId: sendMyChat
+      x-permission: self
+      description: "Pesan chat bantuan. Kiriman baru datang lewat WebSocket topik chat."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"body": {"type": "string", "minLength": 1, "maxLength": 1000, "pattern": "^[^<>\\u0000-\\u0009\\u000b-\\u001f]*$"}}, "required": ["body"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/chat/read":
+    post:
+      tags:
+      - chat
+      operationId: readMyChat
+      x-permission: self
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/me/profile":
+    get:
+      tags:
+      - catalog
+      operationId: getProfile
+      x-permission: self
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    put:
+      tags:
+      - catalog
+      operationId: updateProfile
+      x-permission: self
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"name": {"type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[^\\p{Cc}<>]*$"}, "title": {"type": "string", "enum": ["ADULT_MALE", "ADULT_FEMALE", "CHILD_MALE", "CHILD_FEMALE", "ELDERLY_MALE", "ELDERLY_FEMALE"]}, "disability": {"default": false, "type": "boolean"}, "email": {"anyOf": [{"type": "string", "maxLength": 120, "format": "email", "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"}, {"type": "null"}]}, "nik": {"type": "string", "pattern": "^\\d{16}$"}}, "required": ["name", "title"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/promos/picks":
+    get:
+      tags:
+      - catalog
+      operationId: listPromoPicks
+      x-permission: self
+      description: "Promo yang cocok dengan riwayat akun ini."
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/customer/v1/trips/{id}/promos":
+    post:
+      tags:
+      - catalog
+      operationId: listTripPromos
+      x-permission: self
+      description: "Semua promo beserta potongannya untuk pesanan ini, jadi penumpang tinggal memilih."
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"fromSeq": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}, "toSeq": {"type": "integer", "minimum": 2, "maximum": 9007199254740991}, "passengers": {"minItems": 1, "maxItems": 20, "type": "array", "items": {"type": "object", "properties": {"seatNo": {"type": "string", "pattern": "^[\\w-]{1,6}$"}, "addons": {"default": [], "maxItems": 10, "type": "array", "items": {"type": "object", "properties": {"code": {"type": "string", "maxLength": 30}, "qty": {"type": "integer", "minimum": 1, "maximum": 999}}, "required": ["code", "qty"], "additionalProperties": false}}}, "additionalProperties": false}}}, "required": ["fromSeq", "toSeq", "passengers"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/charter/estimate":
+    post:
+      tags:
+      - charter
+      operationId: estimateCharter
+      x-permission: public
+      description: "Perkiraan sewa: kursi x hari x tarif x bus, dikurangi promo."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"typeCode": {"type": "string", "pattern": "^[A-Z_]{2,30}$"}, "buses": {"type": "integer", "minimum": 1, "maximum": 100}, "passengers": {"type": "integer", "minimum": 1, "maximum": 2000}, "pickupAt": {"type": "string", "format": "date-time", "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}, "returnAt": {"type": "string", "format": "date-time", "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"}, "promoCode": {"type": "string", "minLength": 1, "maxLength": 30, "pattern": "^[^\\p{Cc}<>]*$"}}, "required": ["typeCode", "passengers", "pickupAt", "returnAt"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/charter/options":
+    get:
+      tags:
+      - charter
+      operationId: listCharterOptions
+      x-permission: public
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/counters/search":
+    post:
+      tags:
+      - counter
+      operationId: searchCounters
+      x-permission: public
+      description: "Loket, diurutkan dari yang terdekat bila lokasi dikirim."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"q": {"type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "at": {"type": "object", "properties": {"lat": {"type": "number", "minimum": -12, "maximum": 8}, "lng": {"type": "number", "minimum": 94, "maximum": 142}}, "required": ["lat", "lng"], "additionalProperties": false}}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/counters/{id}":
+    get:
+      tags:
+      - counter
+      operationId: getCounter
+      x-permission: public
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/stops/near":
+    post:
+      tags:
+      - catalog
+      operationId: listNearbyStops
+      x-permission: public
+      description: "Halte terdekat yang punya jadwal. Koordinat tidak disimpan."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"lat": {"type": "number", "minimum": -12, "maximum": 8}, "lng": {"type": "number", "minimum": 94, "maximum": 142}}, "required": ["lat", "lng"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/trips/{id}/addons":
+    get:
+      tags:
+      - catalog
+      operationId: listTripAddons
+      x-permission: public
+      description: "Layanan tambahan yang dijual di perjalanan ini. Diatur dari dashboard."
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/public/v1/trips/{id}/stops":
+    get:
+      tags:
+      - catalog
+      operationId: getTripStops
+      x-permission: public
+      description: "Garis rute dari halte awal sampai akhir, dengan halte naik, turun, dan rute lain yang singgah."
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      - {"name": "fromSeq", "in": "query", "required": true, "schema": {"type": "integer", "minimum": 1, "maximum": 200}}
+      - {"name": "toSeq", "in": "query", "required": true, "schema": {"type": "integer", "minimum": 1, "maximum": 200}}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/charter/deposit-offers/{id}/decision":
+    post:
+      tags:
+      - charter
+      operationId: decideCharterDeposit
+      x-permission: charter.manage
+      description: "Menyetujui, menolak, atau menawar balik uang muka."
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"approve": {"type": "boolean"}, "counter": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}, "note": {"type": "string", "minLength": 5, "maxLength": 200, "pattern": "^[^\\p{Cc}<>]*$"}}, "required": ["approve"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/charter/requests/{id}/refund-paid":
+    post:
+      tags:
+      - charter
+      operationId: payCharterRefund
+      x-permission: refund.approve
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/chats":
+    get:
+      tags:
+      - chat
+      operationId: listChats
+      x-permission: chat.reply
+      parameters:
+      - {"name": "status", "in": "query", "required": false, "schema": {"default": "OPEN", "type": "string", "enum": ["OPEN", "CLOSED"]}}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/chats/{id}":
+    get:
+      tags:
+      - chat
+      operationId: getChat
+      x-permission: chat.reply
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/chats/{id}/close":
+    post:
+      tags:
+      - chat
+      operationId: closeChat
+      x-permission: chat.reply
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/chats/{id}/messages":
+    post:
+      tags:
+      - chat
+      operationId: replyChat
+      x-permission: chat.reply
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"body": {"type": "string", "minLength": 1, "maxLength": 1000, "pattern": "^[^<>\\u0000-\\u0009\\u000b-\\u001f]*$"}}, "required": ["body"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/chats/{id}/read":
+    post:
+      tags:
+      - chat
+      operationId: readChat
+      x-permission: chat.reply
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {}, "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/counter-info":
+    get:
+      tags:
+      - counter
+      operationId: listCounterInfo
+      x-permission: content.write
+      parameters:
+      - {"name": "cek", "in": "query", "required": false, "schema": {"type": "string", "const": "kota"}}
+      - {"name": "q", "in": "query", "required": false, "schema": {"type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/counter-info/{id}":
+    put:
+      tags:
+      - counter
+      operationId: updateCounterInfo
+      x-permission: content.write
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"city": {"type": "string", "minLength": 3, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "address": {"type": "string", "minLength": 5, "maxLength": 300, "pattern": "^[^\\p{Cc}<>]*$"}, "phone": {"type": ["string", "null"]}, "hours": {"anyOf": [{"type": "object", "propertyNames": {"type": "string", "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]}, "additionalProperties": {"type": "array", "prefixItems": [{"type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"}, {"type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"}], "items": false, "minItems": 2, "maxItems": 2}}, {"type": "null"}]}, "at": {"anyOf": [{"type": "object", "properties": {"lat": {"type": "number", "minimum": -12, "maximum": 8}, "lng": {"type": "number", "minimum": 94, "maximum": 142}}, "required": ["lat", "lng"], "additionalProperties": false}, {"type": "null"}]}, "active": {"type": "boolean"}, "verified": {"type": "boolean"}}, "required": ["city", "address", "phone", "hours", "at", "active", "verified"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/services/addons":
+    get:
+      tags:
+      - catalog
+      operationId: listAddons
+      x-permission: addon.manage
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+    post:
+      tags:
+      - catalog
+      operationId: createAddon
+      x-permission: addon.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"name": {"type": "string", "minLength": 3, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "description": {"default": "", "type": "string", "minLength": 0, "maxLength": 200, "pattern": "^[^\\p{Cc}<>]*$"}, "kind": {"type": "string", "enum": ["MEAL", "BAGGAGE", "INSURANCE", "FLEX", "OTHER"]}, "price": {"type": "integer", "minimum": 0, "maximum": 10000000}, "unit": {"type": "string", "minLength": 2, "maxLength": 20, "pattern": "^[^\\p{Cc}<>]*$"}, "maxPerPassenger": {"type": "integer", "minimum": 1, "maximum": 50}, "services": {"anyOf": [{"minItems": 1, "maxItems": 6, "type": "array", "items": {"type": "string", "enum": ["INTERCITY", "AIRPORT", "CITY", "CROSS_BORDER", "TOURISM", "PIONEER"]}}, {"type": "null"}]}, "active": {"type": "boolean"}, "code": {"type": "string", "pattern": "^[A-Z0-9_]{2,20}$"}}, "required": ["name", "kind", "price", "unit", "maxPerPassenger", "services", "active", "code"], "additionalProperties": false}
+      responses:
+        '201':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/services/addons/{id}":
+    put:
+      tags:
+      - catalog
+      operationId: updateAddon
+      x-permission: addon.manage
+      description: "Mengubah harga butuh izin price.approve."
+      parameters:
+      - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid", "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"name": {"type": "string", "minLength": 3, "maxLength": 60, "pattern": "^[^\\p{Cc}<>]*$"}, "description": {"default": "", "type": "string", "minLength": 0, "maxLength": 200, "pattern": "^[^\\p{Cc}<>]*$"}, "kind": {"type": "string", "enum": ["MEAL", "BAGGAGE", "INSURANCE", "FLEX", "OTHER"]}, "price": {"type": "integer", "minimum": 0, "maximum": 10000000}, "unit": {"type": "string", "minLength": 2, "maxLength": 20, "pattern": "^[^\\p{Cc}<>]*$"}, "maxPerPassenger": {"type": "integer", "minimum": 1, "maximum": 50}, "services": {"anyOf": [{"minItems": 1, "maxItems": 6, "type": "array", "items": {"type": "string", "enum": ["INTERCITY", "AIRPORT", "CITY", "CROSS_BORDER", "TOURISM", "PIONEER"]}}, {"type": "null"}]}, "active": {"type": "boolean"}}, "required": ["name", "kind", "price", "unit", "maxPerPassenger", "services", "active"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/services/charter-rates":
+    get:
+      tags:
+      - charter
+      operationId: listCharterRates
+      x-permission: charter.manage
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/services/charter-rates/{code}":
+    put:
+      tags:
+      - charter
+      operationId: updateCharterRate
+      x-permission: price.approve
+      parameters:
+      - {"name": "code", "in": "path", "required": true, "schema": {"type": "string", "pattern": "^[A-Z_]{2,30}$"}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"seatDay": {"type": "integer", "minimum": 1000, "maximum": 10000000}, "active": {"type": "boolean"}}, "required": ["seatDay", "active"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/services/payment-methods":
+    get:
+      tags:
+      - catalog
+      operationId: listPaymentMethods
+      x-permission: payment.manage
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+  "/staff/v1/services/payment-methods/{code}":
+    put:
+      tags:
+      - catalog
+      operationId: updatePaymentMethod
+      x-permission: payment.manage
+      description: "Mematikan cara bayar yang sedang gangguan tanpa membuat ulang aplikasi."
+      parameters:
+      - {"name": "code", "in": "path", "required": true, "schema": {"type": "string", "pattern": "^[A-Z]{2,12}$"}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type": "object", "properties": {"active": {"type": "boolean"}, "note": {"type": "string", "minLength": 3, "maxLength": 120, "pattern": "^[^\\p{Cc}<>]*$"}}, "required": ["active"], "additionalProperties": false}
+      responses:
+        '200':
+          description: OK
+        '400':
+          "$ref": "#/components/responses/Error"
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: Token acak 256 bit, bukan JWT. Bisa dicabut seketika.
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Idem:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 64
+  requestBodies:
+    Json:
+      required: true
+      description: Skema rinci WAJIB ditulis di sini oleh tugas yang mengerjakan endpoint
+        ini
+      content:
+        application/json:
+          schema:
+            type: object
+  responses:
+    Error:
+      description: Gagal
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+  schemas:
+    Error:
+      type: object
+      required:
+      - rc
+      - desc
+      - data
+      - requestId
+      properties:
+        rc:
+          type: string
+          examples:
+          - '3001'
+        desc:
+          type: string
+          description: Singkat dan siap ditampilkan
+        data:
+          type: 'null'
+        requestId:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+    Session:
+      type: object
+      required:
+      - accessToken
+      - expiresIn
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+          description: Hanya untuk aplikasi HP. Web memakai cookie HttpOnly.
+        expiresIn:
+          type: integer
+        mfaRequired:
+          type: boolean
+    StopTime:
+      type: object
+      required:
+      - seq
+      - name
+      - at
+      properties:
+        seq:
+          type: integer
+        name:
+          type: string
+        at:
+          type: string
+          format: date-time
+    TripCard:
+      type: object
+      required:
+      - id
+      - from
+      - to
+      - className
+      - availability
+      - price
+      properties:
+        id:
+          type: string
+          format: uuid
+        from:
+          "$ref": "#/components/schemas/StopTime"
+        to:
+          "$ref": "#/components/schemas/StopTime"
+        className:
+          type: string
+        availability:
+          enum:
+          - AVAILABLE
+          - ALMOST_FULL
+          - FULL
+          - DEPARTED
+          - CANCELLED
+        seatsLeft:
+          type: integer
+        price:
+          type: integer
+        amenities:
+          type: array
+          items:
+            type: string
+        inspectedToday:
+          type: boolean
+    SeatMap:
+      type: object
+      required:
+      - rows
+      - seats
+      properties:
+        rows:
+          type: integer
+        cols:
+          type: integer
+        decks:
+          type: integer
+        seats:
+          type: array
+          items:
+            type: object
+            required:
+            - row
+            - col
+            - kind
+            properties:
+              deck:
+                type: integer
+              row:
+                type: integer
+              col:
+                type: integer
+              kind:
+                enum:
+                - SEAT
+                - DRIVER
+                - TOILET
+                - DOOR
+                - STAIR
+                - AISLE
+              'false':
+                type: string
+              position:
+                enum:
+                - WINDOW
+                - AISLE
+                - SINGLE
+              state:
+                enum:
+                - FREE
+                - TAKEN
+                - HELD
+                - CLOSED
+    Quote:
+      type: object
+      required:
+      - base
+      - total
+      - adjustments
+      properties:
+        base:
+          type: integer
+        total:
+          type: integer
+        capped:
+          type: boolean
+        adjustments:
+          type: array
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+              amount:
+                type: integer
+    BookingCreate:
+      type: object
+      required:
+      - tripId
+      - fromSeq
+      - toSeq
+      - contact
+      - passengers
+      - expectedTotal
+      properties:
+        tripId:
+          type: string
+          format: uuid
+        fromSeq:
+          type: integer
+        toSeq:
+          type: integer
+        promoCode:
+          type: string
+        expectedTotal:
+          type: integer
+        contact:
+          type: object
+          required:
+          - name
+          - phone
+          properties:
+            name:
+              type: string
+            phone:
+              type: string
+            email:
+              type: string
+              format: email
+        passengers:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: object
+            required:
+            - name
+            - title
+            properties:
+              savedPassengerId:
+                type: string
+                format: uuid
+              name:
+                type: string
+              title:
+                enum:
+                - ADULT_MALE
+                - ADULT_FEMALE
+                - CHILD_MALE
+                - CHILD_FEMALE
+                - ELDERLY_MALE
+                - ELDERLY_FEMALE
+              nik:
+                type: string
+                pattern: "^\\d{16}$"
+                writeOnly: true
+              seatNo:
+                type: string
+              addons:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                    qty:
+                      type: integer
+    Booking:
+      type: object
+      required:
+      - id
+      - code
+      - status
+      - total
+      - expiresAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        status:
+          enum:
+          - PENDING
+          - PAID
+          - EXPIRED
+          - CANCELLED
+        total:
+          type: integer
+        expiresAt:
+          type: string
+          format: date-time
+        tickets:
+          type: array
+          items:
+            type: object
+    LivePosition:
+      type: object
+      required:
+      - vehicleCode
+      - lat
+      - lng
+      - recordedAt
+      - source
+      properties:
+        vehicleCode:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        speedKmh:
+          type: number
+        recordedAt:
+          type: string
+          format: date-time
+        source:
+          enum:
+          - GPS
+          - DRIVER_APP
+          - SIMULATED
+        stale:
+          type: boolean
+          description: true bila lebih dari 2 menit
+        delayMin:
+          type: integer
+    InspectionSubmit:
+      type: object
+      required:
+      - clientUuid
+      - checklistId
+      - vehicleId
+      - odometerKm
+      - startedAt
+      - answers
+      properties:
+        clientUuid:
+          type: string
+          format: uuid
+        checklistId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+        tripId:
+          type: string
+          format: uuid
+        odometerKm:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+        answers:
+          type: array
+          items:
+            type: object
+            required:
+            - itemId
+            - answer
+            properties:
+              itemId:
+                type: string
+                format: uuid
+              answer:
+                enum:
+                - OK
+                - NOT_OK
+                - NA
+              note:
+                type: string
+              photoKey:
+                type: string
+    PushPositionsRequest:
+      type: object
+      required:
+      - tripId
+      - positions
+      additionalProperties: false
+      properties:
+        tripId:
+          type: string
+          format: uuid
+        positions:
+          type: array
+          minItems: 1
+          maxItems: 60
+          items:
+            type: object
+            required:
+            - lat
+            - lng
+            - speedKmh
+            - heading
+            - recordedAt
+            additionalProperties: false
+            properties:
+              lat:
+                type: number
+                minimum: -90
+                maximum: 90
+              lng:
+                type: number
+                minimum: -180
+                maximum: 180
+              speedKmh:
+                type: number
+                minimum: 0
+                maximum: 200
+              heading:
+                type: number
+                minimum: 0
+                maximum: 360
+              accuracyM:
+                type: number
+                minimum: 0
+                maximum: 10000
+              recordedAt:
+                type: string
+                format: date-time

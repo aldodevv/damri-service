@@ -1,0 +1,8 @@
+# Database lokal saja. Isi POSTGRES_PASSWORD di .env.
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: damri, POSTGRES_PASSWORD: '${POSTGRES_PASSWORD:?isi di .env}' }
+    ports: ['127.0.0.1:55440:5432']
+    volumes: ['damri-db:/var/lib/postgresql/data']
+volumes: { damri-db: {} }
