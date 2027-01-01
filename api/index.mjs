@@ -4,7 +4,9 @@ import { createServer } from 'node:http'
 let ready, why
 // fungsi untuk menyalakan backend sekali; bila gagal, permintaan berikutnya mencoba lagi
 const backend = () =>
-  (ready ??= import('../dist/src/start.js')
+  (ready ??= import('../dist/src/platform/esm-bridge.js')
+    .then((m) => m.bridgeEsm())
+    .then(() => import('../dist/src/start.js'))
     .then((m) => m.startDemo())
     .catch((e) => {
       ready = undefined
