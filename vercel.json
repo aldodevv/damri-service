@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["pdx1"]
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile && pnpm build",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "regions": ["pdx1"],
+  "functions": {
+    "api/index.mjs": { "maxDuration": 300, "includeFiles": "{dist,peta}/**" }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
 }
