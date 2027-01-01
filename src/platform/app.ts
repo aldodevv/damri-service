@@ -121,9 +121,12 @@ export async function createSurface(
     const r = req as DamriRequest
     r.damri = { requestId: randomUUID(), startedAt: performance.now() } // ID dari server, bukan dari klien
     res.header('x-request-id', r.damri.requestId)
-    const n = (seen.get(req.ip) ?? 0) + 1
-    seen.set(req.ip, n)
-    if (n > 600) throw Object.assign(new Error('rate'), { statusCode: 429 })
+    // satu layar peta memuat puluhan potongan, dan dashboard di server lain memintanya dari satu IP
+    const tiles = req.url.includes('/v1/map/tiles/')
+    const key = tiles ? `peta ${req.ip}` : req.ip
+    const n = (seen.get(key) ?? 0) + 1
+    seen.set(key, n)
+    if (n > (tiles ? 3000 : 600)) throw Object.assign(new Error('rate'), { statusCode: 429 })
   })
   f.addHook('onResponse', async (req: FastifyRequest, res: FastifyReply) => {
     const r = req as DamriRequest

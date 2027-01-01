@@ -6,6 +6,7 @@ import { drainOutbox, expireBookings, sealAudit, verifyAudit } from '../src/jobs
 import { newToken, totp, totpStep } from '../src/platform/crypto.js'
 import {
   call,
+  config,
   crypto,
   customer,
   db,
@@ -642,6 +643,52 @@ test('mode demo tanpa OTP: kode ikut jawaban, tetap sekali pakai', async () => {
   assert.equal((await use()).status, 200)
   assert.equal((await use()).rc, '2006')
 })
+test('mode demo internet: TLS dan https tetap wajib, satu port memisahkan izin', async () => {
+  const { loadConfig } = await import('../src/platform/config.js')
+  const { connection } = await import('../src/platform/db.js')
+  const env = {
+    APP_ENV: 'demo',
+    DATABASE_URL: 'postgres://u:p@db.contoh.id/x?sslmode=disable',
+    KEYRING_JSON: 'e30=',
+    TLS_AT_PROXY: 'true',
+    PAYMENT_WEBHOOK_SECRET: 'a'.repeat(32),
+    DEMO_NO_OTP: 'true',
+    DEV_NO_MFA: 'true',
+  }
+  const c = loadConfig(env)
+  const link = connection(c)
+  assert.doesNotMatch(link.connectionString!, /sslmode/, 'alamat tidak bisa mematikan TLS')
+  assert.equal((link.ssl as { rejectUnauthorized: boolean }).rejectUnauthorized, true)
+  assert.throws(() => loadConfig({ ...env, TLS_AT_PROXY: 'false' }), /TLS_CERT_FILE/)
+  assert.throws(() => loadConfig({ ...env, CORS_ORIGINS: 'http://x.id' }), /CORS_ORIGINS/)
+  assert.throws(() => loadConfig({ ...env, KEYRING_JSON: '' }), /KEYRING/)
+
+  const { onePort } = await import('../src/one-port.js')
+  await assert.rejects(onePort({ config, db, crypto }), /APP_ENV=demo/)
+  const { server, apps } = await onePort({ config: { ...config, APP_ENV: 'demo' }, db, crypto })
+  await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok))
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`
+  try {
+    assert.equal((await call(base, 'GET', '/staff/v1/me')).rc, '2001')
+    assert.equal((await call(base, 'GET', '/customer/v1/me')).rc, '2001')
+    assert.equal((await call(base, 'GET', '/staff/../public/v1/tidak-ada')).status, 404)
+  } finally {
+    server.closeAllConnections()
+    server.close()
+    await Promise.all(apps.map((a) => a.close()))
+  }
+})
+test('pekerjaan latar: panggilan bersamaan berbagi satu putaran, yang belum waktunya dilewati', async () => {
+  const { kicker } = await import('../src/background.js')
+  let n = 0
+  const kick = kicker([
+    { name: 'hitung', seconds: 60, run: async () => void n++ },
+    { name: 'gagal', seconds: 60, run: () => Promise.reject(new Error('x')) },
+  ])
+  await Promise.all([kick(), kick(), kick()])
+  await kick()
+  assert.equal(n, 1)
+})
 test('DEMO_NO_OTP ditolak di luar lingkungan local', async () => {
   const { loadConfig } = await import('../src/platform/config.js')
   assert.throws(
@@ -653,7 +700,7 @@ test('DEMO_NO_OTP ditolak di luar lingkungan local', async () => {
         PAYMENT_WEBHOOK_SECRET: 'a'.repeat(32),
         DEMO_NO_OTP: 'true',
       }),
-    /DEMO_NO_OTP hanya boleh aktif di APP_ENV=local/,
+    /DEMO_NO_OTP hanya boleh aktif/,
   )
 })
 test('DEV_NO_MFA ditolak di luar lingkungan local', async () => {
@@ -669,6 +716,6 @@ test('DEV_NO_MFA ditolak di luar lingkungan local', async () => {
         PAYMENT_WEBHOOK_SECRET: 'a'.repeat(32),
         DEV_NO_MFA: 'true',
       }),
-    /DEV_NO_MFA hanya boleh aktif di APP_ENV=local/,
+    /DEV_NO_MFA hanya boleh aktif/,
   )
 })

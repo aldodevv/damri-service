@@ -40,6 +40,15 @@ Alat demo (`node --env-file=.env dist/scripts/demo.js`): `otp <nomor>`, `pay <re
 
 `pnpm format` merapikan kode dengan Prettier.
 
+## Demo di internet (Vercel + Neon)
+
+`APP_ENV=demo` menyatukan pintu penumpang dan pegawai di satu alamat (`src/one-port.ts`) dan menjalankan pekerjaan berkala selama ada pengunjung (`src/background.ts`). TLS ke database dan https tetap wajib.
+
+- Proyek Vercel: Root Directory `./`, preset NestJS, Node 24. Variabelnya: `APP_ENV`, `DATABASE_URL`, `DATABASE_POOL`, `KEYRING_JSON`, `PAYMENT_WEBHOOK_SECRET`, `TLS_AT_PROXY`, `TRUST_PROXY`, `CORS_ORIGINS`, `DEMO_NO_OTP`, `DEV_NO_MFA`.
+- Alamat Neon harus yang langsung, tanpa `-pooler`, karena WebSocket memakai LISTEN/NOTIFY.
+- `migrate --hosted` memasang `db/hosted`, pengganti robot driver. Jangan dipakai untuk produksi.
+- Bila semua permintaan dijawab 503 `9001`, pengaturan belum lengkap; nama variabelnya ada di log Vercel.
+
 ## Menambah endpoint
 
 1. Ubah `contract/openapi.yaml`.

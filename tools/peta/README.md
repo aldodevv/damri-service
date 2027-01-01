@@ -17,6 +17,13 @@ Peta jalan © OpenStreetMap contributors, lisensi ODbL. Kreditnya wajib tampil d
 ```bash
 pmtiles extract https://build.protomaps.com/TANGGAL.pmtiles data/peta/indonesia.pmtiles --region=indonesia.geojson --maxzoom=15
 ```
+   Peta ringkas untuk server kecil (ikut repo di `peta/`, 147 MB) dipotong dari berkas di atas: seluruh Indonesia sampai zoom 11, dan sekitar 2 km di kiri-kanan rute sampai zoom 13.
+```bash
+pmtiles extract data/peta/indonesia.pmtiles apps/api/peta/indonesia.pmtiles --maxzoom=11
+```
+```bash
+pmtiles extract data/peta/indonesia.pmtiles apps/api/peta/koridor.pmtiles --region=koridor.geojson --minzoom=12 --maxzoom=13
+```
 2. Data jalan (1,75 GB), hanya untuk menghitung ulang jalur. Simpan bila masih ingin mengubah rute:
 ```bash
 curl -fL -C - -o data/peta/indonesia.osm.pbf https://download.geofabrik.de/asia/indonesia-latest.osm.pbf

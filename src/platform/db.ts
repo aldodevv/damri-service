@@ -24,10 +24,28 @@ const types = {
   },
 }
 
-export function createDb(c: Pick<Config, 'DATABASE_URL' | 'DATABASE_CA_FILE'>, max = 20): Db {
+type DbConfig = Pick<Config, 'APP_ENV' | 'DATABASE_URL' | 'DATABASE_CA_FILE' | 'DATABASE_POOL'>
+// alamat dan TLS database; sertifikat selalu diperiksa di luar komputer sendiri
+export function connection(c: DbConfig): Pick<pg.ClientConfig, 'connectionString' | 'ssl'> {
+  const ca = c.DATABASE_CA_FILE
+  if (!ca && c.APP_ENV === 'local') return { connectionString: c.DATABASE_URL }
+  const u = new URL(c.DATABASE_URL)
+  // pengaturan di alamat akan menimpa `ssl` di bawah
+  for (const k of ['sslmode', 'channel_binding', 'sslrootcert']) u.searchParams.delete(k)
+  return {
+    connectionString: u.href,
+    ssl: {
+      ...(ca ? { ca: readFileSync(ca) } : {}),
+      rejectUnauthorized: true,
+      minVersion: 'TLSv1.3',
+    },
+  }
+}
+
+export function createDb(c: DbConfig, max = 20): Db {
   const pool = new pg.Pool({
-    connectionString: c.DATABASE_URL,
-    max,
+    ...connection(c),
+    max: Math.min(max, c.DATABASE_POOL ?? max),
     types: types as pg.CustomTypesConfig,
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 30_000,
@@ -35,9 +53,6 @@ export function createDb(c: Pick<Config, 'DATABASE_URL' | 'DATABASE_CA_FILE'>, m
     lock_timeout: 5_000,
     idle_in_transaction_session_timeout: 15_000,
     options: '-c timezone=UTC',
-    ssl: c.DATABASE_CA_FILE
-      ? { ca: readFileSync(c.DATABASE_CA_FILE), rejectUnauthorized: true, minVersion: 'TLSv1.3' }
-      : undefined,
   })
   pool.on('error', () => undefined) // koneksi menganggur putus; kueri berikutnya membuka yang baru
   return new Kysely<Schema>({ dialect: new PostgresDialect({ pool }) })

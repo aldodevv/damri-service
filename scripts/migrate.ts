@@ -5,8 +5,10 @@ import { join } from 'node:path'
 import pg from 'pg'
 
 const demo = process.argv.includes('--demo'),
+  hosted = process.argv.includes('--hosted'),
   dir = process.env.MIGRATIONS_DIR ?? join(process.cwd(), 'db')
 if (demo && process.env.APP_ENV !== 'local') throw new Error('Data demo hanya untuk APP_ENV=local')
+if (hosted && process.env.APP_ENV !== 'demo') throw new Error('--hosted hanya untuk APP_ENV=demo')
 const files = [
   '001_schema',
   '002_rules',
@@ -56,6 +58,7 @@ const files = [
         '050_demo_counter_city',
       ]
     : []),
+  ...(hosted ? ['hosted/051_hosted_roll'] : []),
 ]
 
 const db = new pg.Client({ connectionString: process.env.MIGRATE_DATABASE_URL })

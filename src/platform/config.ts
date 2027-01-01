@@ -20,13 +20,15 @@ const opt = z
   .transform((v) => v || undefined)
 
 const Env = z.object({
-  APP_ENV: z.enum(['local', 'staging', 'production']),
+  APP_ENV: z.enum(['local', 'demo', 'staging', 'production']),
   PUBLIC_PORT: z.coerce.number().int().default(4000),
   STAFF_PORT: z.coerce.number().int().default(4001),
   STAFF_HOST: z.string().default('127.0.0.1'),
   DATABASE_URL: z.string().min(1),
   DATABASE_CA_FILE: opt,
-  KEYRING_FILE: z.string().min(1),
+  DATABASE_POOL: z.coerce.number().int().min(1).max(50).optional(),
+  KEYRING_FILE: opt,
+  KEYRING_JSON: opt, // isi keyring dalam base64, untuk server tanpa berkas
   TLS_CERT_FILE: opt,
   TLS_KEY_FILE: opt,
   TLS_PQC: z.enum(['prefer', 'require']).default('prefer'),
@@ -38,6 +40,8 @@ const Env = z.object({
   DEMO_NO_OTP: flag,
 })
 export type Config = z.infer<typeof Env>
+// Data rekaan: posisi bus dan pembayaran disimulasikan. `demo` = versi yang dipasang di internet.
+export const isDemo = (c: Pick<Config, 'APP_ENV'>) => c.APP_ENV === 'local' || c.APP_ENV === 'demo'
 
 // Menolak menyala bila pengaturan tidak aman. Lebih baik mati daripada berjalan terbuka.
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -45,13 +49,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!r.success)
     throw new Error(`Konfigurasi salah: ${r.error.issues.map((i) => i.path.join('.')).join(', ')}`)
   const c = r.data
-  if (c.APP_ENV !== 'local' && c.DEV_NO_MFA)
-    throw new Error('DEV_NO_MFA hanya boleh aktif di APP_ENV=local')
-  if (c.APP_ENV !== 'local' && c.DEMO_NO_OTP)
-    throw new Error('DEMO_NO_OTP hanya boleh aktif di APP_ENV=local')
+  if (!c.KEYRING_FILE && !c.KEYRING_JSON)
+    throw new Error('Konfigurasi salah: KEYRING_FILE atau KEYRING_JSON')
+  if (!isDemo(c) && c.DEV_NO_MFA)
+    throw new Error('DEV_NO_MFA hanya boleh aktif di APP_ENV=local atau demo')
+  if (!isDemo(c) && c.DEMO_NO_OTP)
+    throw new Error('DEMO_NO_OTP hanya boleh aktif di APP_ENV=local atau demo')
   if (c.APP_ENV !== 'local') {
     const bad: string[] = []
-    if (!c.DATABASE_CA_FILE) bad.push('DATABASE_CA_FILE')
+    // demo memakai sertifikat publik penyedia database, tetap diperiksa (lihat db.ts)
+    if (!c.DATABASE_CA_FILE && c.APP_ENV !== 'demo') bad.push('DATABASE_CA_FILE')
     if (!c.TLS_AT_PROXY && !(c.TLS_CERT_FILE && c.TLS_KEY_FILE))
       bad.push('TLS_CERT_FILE/TLS_KEY_FILE')
     if (c.CORS_ORIGINS.some((o) => !o.startsWith('https://'))) bad.push('CORS_ORIGINS harus https')

@@ -1,17 +1,24 @@
+import { existsSync } from 'node:fs'
 import { open, type FileHandle } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PMTiles, type RangeResponse, type Source } from 'pmtiles'
 
-// Peta jalan Indonesia, satu berkas di server sendiri. Cara membuatnya: tools/peta/README.md.
-const FILE =
+// Peta jalan Indonesia. Cara membuatnya: tools/peta/README.md.
+// Berkas lengkap (2 GB) dipakai bila ada; selain itu peta ringkas di folder peta/: seluruh Indonesia, lalu lebih rinci di sepanjang rute.
+const FULL =
   process.env.MAP_FILE ?? join(import.meta.dirname, '../../../../data/peta/indonesia.pmtiles')
+const SMALL = [
+  { file: join(process.cwd(), 'peta/indonesia.pmtiles'), from: 0, to: 11 },
+  { file: join(process.cwd(), 'peta/koridor.pmtiles'), from: 12, to: 13 },
+]
 class Disk implements Source {
   private handle?: Promise<FileHandle>
+  constructor(private readonly file: string) {}
   getKey() {
-    return FILE
+    return this.file
   }
   async getBytes(offset: number, length: number): Promise<RangeResponse> {
-    this.handle ??= open(FILE, 'r').catch((e) => {
+    this.handle ??= open(this.file, 'r').catch((e) => {
       this.handle = undefined
       throw e
     })
@@ -20,14 +27,22 @@ class Disk implements Source {
     return { data: b.buffer.slice(0, bytesRead) }
   }
 }
-let archive: PMTiles | undefined
+const archives = new Map<string, PMTiles>()
+const pick = (z: number) =>
+  process.env.MAP_FILE || existsSync(FULL)
+    ? FULL
+    : SMALL.find((s) => z >= s.from && z <= s.to)?.file
 // undefined bila berkas peta belum dipasang atau kotaknya kosong; aplikasi tetap menggambar rute di latar polos.
 export async function tile(z: number, x: number, y: number): Promise<Buffer | undefined> {
+  const file = pick(z)
+  if (!file) return undefined
   try {
-    const t = await (archive ??= new PMTiles(new Disk())).getZxy(z, x, y)
+    const a = archives.get(file) ?? new PMTiles(new Disk(file))
+    archives.set(file, a)
+    const t = await a.getZxy(z, x, y)
     return t && Buffer.from(t.data)
   } catch (e) {
-    archive = undefined
+    archives.delete(file)
     if ((e as NodeJS.ErrnoException).code === 'ENOENT') return undefined
     throw e
   }

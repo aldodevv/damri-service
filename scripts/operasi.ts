@@ -22,7 +22,7 @@ import {
 } from './operasi-lib.js'
 
 const config = loadConfig()
-const crypto = Crypto.fromFile(config.KEYRING_FILE)
+const crypto = Crypto.fromConfig(config)
 const db = createDb(config, 2)
 await loadDataKeys(db, crypto)
 const owner = new pg.Client({ connectionString: process.env.MIGRATE_DATABASE_URL })

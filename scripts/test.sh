@@ -14,6 +14,7 @@ export KEYRING_FILE="$T/keyring.json" PAYMENT_WEBHOOK_SECRET="$(openssl rand -he
 node dist/scripts/migrate.js --demo >/dev/null
 node dist/scripts/migrate.js --demo                       # kedua kali harus tidak mengubah apa pun
 node dist/scripts/keys.js >/dev/null
+docker exec "$C" psql -q -U postgres -d damri -c 'ANALYZE' >/dev/null   # database baru belum punya statistik; tanpa ini kueri besar memilih jalan yang lambat
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -subj /CN=localhost -addext subjectAltName=DNS:localhost -keyout "$T/key.pem" -out "$T/cert.pem" 2>/dev/null
 # Tiap berkas uji memakai salinan database sendiri, jadi bisa berjalan bersamaan tanpa saling memengaruhi.
 pids=(); names=()

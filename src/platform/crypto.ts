@@ -110,6 +110,11 @@ export class Crypto {
   static fromFile(path: string) {
     return new Crypto(JSON.parse(readFileSync(path, 'utf8')))
   }
+  static fromConfig(c: { KEYRING_FILE?: string | undefined; KEYRING_JSON?: string | undefined }) {
+    return c.KEYRING_JSON
+      ? new Crypto(JSON.parse(Buffer.from(c.KEYRING_JSON, 'base64').toString('utf8')))
+      : Crypto.fromFile(c.KEYRING_FILE!)
+  }
 
   // ----- kunci data -----
   private kek(kemSecret: Buffer, xSecret: Buffer, kemCt: Buffer, ephPub: Buffer, id: string) {

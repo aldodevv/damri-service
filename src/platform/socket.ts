@@ -1,7 +1,6 @@
 // WebSocket untuk data yang berubah terus. Tiap topik memakai endpoint GET yang sama, jadi izin dan isi jawabannya tidak pernah berbeda.
 import type { Type } from '@nestjs/common'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
-import { readFileSync } from 'node:fs'
 import type { IncomingMessage } from 'node:http'
 import { BlockList, isIP, isIPv6 } from 'node:net'
 import type { Duplex } from 'node:stream'
@@ -10,7 +9,7 @@ import { WebSocketServer, type WebSocket } from 'ws'
 import type { ZodType } from 'zod'
 import type { Config } from './config.js'
 import { sha384 } from './crypto.js'
-import { one, sql, type Db } from './db.js'
+import { connection, one, sql, type Db } from './db.js'
 import { ENDPOINT, type Ctx, type EndpointDef, type Principal, type Surface } from './endpoint.js'
 import { log } from './log.js'
 import { principal } from './pipeline.js'
@@ -345,16 +344,7 @@ export class SocketHub {
   // fungsi untuk mendengar sinyal database, supaya kursi dan pemberitahuan terkirim saat itu juga
   private async listen() {
     if (this.closed) return
-    const client = new pg.Client({
-      connectionString: this.config.DATABASE_URL,
-      ssl: this.config.DATABASE_CA_FILE
-        ? {
-            ca: readFileSync(this.config.DATABASE_CA_FILE),
-            rejectUnauthorized: true,
-            minVersion: 'TLSv1.3',
-          }
-        : undefined,
-    })
+    const client = new pg.Client(connection(this.config))
     const again = () => {
       if (this.listener !== client) return
       this.listener = undefined

@@ -2,7 +2,7 @@ import { Controller, Get, Inject, Injectable, Param, Post } from '@nestjs/common
 import { createHash, randomInt, randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { PAYMENT, type PaymentGateway } from '../connectors/payment.js'
-import type { Config } from '../platform/config.js'
+import { isDemo, type Config } from '../platform/config.js'
 import { Crypto } from '../platform/crypto.js'
 import { one, rows, sql, type Trx } from '../platform/db.js'
 import {
@@ -149,7 +149,7 @@ export class BookingService {
 
   // Melewati pembayaran hanya untuk melihat tiket jadi di komputer pengembang; di server lain jalurnya tidak ada.
   get canSkip() {
-    return this.config.APP_ENV === 'local' && this.gateway.name === 'DEMO'
+    return isDemo(this.config) && this.gateway.name === 'DEMO'
   }
 
   async createMine(c: Ctx<z.infer<typeof CustomerBody>>) {

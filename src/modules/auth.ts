@@ -9,7 +9,7 @@ import {
   safeEqual,
   sha384,
 } from '../platform/crypto.js'
-import type { Config } from '../platform/config.js'
+import { isDemo, type Config } from '../platform/config.js'
 import { one, rows, sql, type Db, type Trx } from '../platform/db.js'
 import { at, C, empty, Endpoint, obj, phone, text, uuid, type Ctx } from '../platform/endpoint.js'
 import { log } from '../platform/log.js'
@@ -60,7 +60,7 @@ export class AuthService {
       codeLength: 6,
       resendInSeconds: resend,
       // Hanya demo lokal: aplikasi langsung memakai kode ini, jadi penumpang tidak perlu mengetiknya.
-      demoCode: this.config.APP_ENV === 'local' && this.config.DEMO_NO_OTP ? code : null,
+      demoCode: isDemo(this.config) && this.config.DEMO_NO_OTP ? code : null,
     }
   }
   // fungsi untuk menahan kirim ulang sampai jedanya habis; permintaan bersamaan antre di kunci yang sama
@@ -135,7 +135,7 @@ export class AuthService {
     )
     if (!(await this.crypto.verifyPassword(c.body.password, u?.password_hash ?? null)) || !u)
       throw new RcError('LOGIN_FAILED')
-    if (this.config.APP_ENV === 'local' && this.config.DEV_NO_MFA) {
+    if (isDemo(this.config) && this.config.DEV_NO_MFA) {
       return this.issue(c.trx, u.id, 'STAFF', true, false)
     }
     if (u.secret_enc) {

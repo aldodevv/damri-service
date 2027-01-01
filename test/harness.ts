@@ -12,7 +12,7 @@ import { setLogSink } from '../src/platform/log.js'
 import { publicApp, staffApp } from '../src/surfaces.js'
 
 export const config = loadConfig(),
-  crypto = Crypto.fromFile(config.KEYRING_FILE),
+  crypto = Crypto.fromConfig(config),
   gateway = new DemoPayment(config.PAYMENT_WEBHOOK_SECRET)
 export const owner = new pg.Pool({ connectionString: process.env.MIGRATE_DATABASE_URL, max: 3 })
 export const logs: string[] = []

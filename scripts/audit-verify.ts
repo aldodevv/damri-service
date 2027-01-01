@@ -5,7 +5,7 @@ import { createDb } from '../src/platform/db.js'
 
 const c = loadConfig(),
   db = createDb(c, 1),
-  r = await verifyAudit(db, Crypto.fromFile(c.KEYRING_FILE))
+  r = await verifyAudit(db, Crypto.fromConfig(c))
 console.log(
   r.ok
     ? `UTUH: ${r.rows} baris audit cocok dengan segelnya`

@@ -10,7 +10,7 @@ import { phone } from '../src/platform/endpoint.js'
 const c = loadConfig()
 if (c.APP_ENV !== 'local') throw new Error('hanya lokal')
 const [cmd, a, b] = process.argv.slice(2),
-  crypto = Crypto.fromFile(c.KEYRING_FILE),
+  crypto = Crypto.fromConfig(c),
   db = createDb(c, 1)
 await loadDataKeys(db, crypto)
 if (cmd === 'otp') {

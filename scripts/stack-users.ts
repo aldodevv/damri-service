@@ -6,7 +6,7 @@ import { createDb, loadDataKeys, rows, sql } from '../src/platform/db.js'
 
 const c = loadConfig()
 if (c.APP_ENV !== 'local') throw new Error('hanya lokal')
-const crypto = Crypto.fromFile(c.KEYRING_FILE),
+const crypto = Crypto.fromConfig(c),
   db = createDb(c, 2)
 await loadDataKeys(db, crypto)
 const password = process.env.DEMO_PASSWORD?.trim() || newToken(),

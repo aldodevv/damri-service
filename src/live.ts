@@ -201,7 +201,7 @@ export function along(p: Path, offsets: number[], t: number) {
   }
 }
 
-// Pembangkit posisi selama GPS belum terpasang. Hanya berjalan di APP_ENV=local dan tidak pernah menimpa posisi dari GPS atau HP driver.
+// Pembangkit posisi selama GPS belum terpasang. Hanya berjalan di APP_ENV=local atau demo dan tidak pernah menimpa posisi dari GPS atau HP driver.
 export async function simulatePositions(db: Db) {
   const paths = await routePaths(db)
   const list = await rows(
@@ -301,4 +301,18 @@ export function passes(
     }
   }
   return at
+}
+// Versi internet tidak punya robot driver. Fungsinya hanya ada di database demo (db/hosted).
+export async function rollHostedTrips(db: Db) {
+  const [has] = await rows(
+    db,
+    sql<{ ok: boolean }>`SELECT to_regprocedure('ops.hosted_roll(integer)') IS NOT NULL AS ok`,
+  )
+  if (!has!.ok) return
+  // setelah lama tidak dibuka banyak yang harus dikejar; dikerjakan bertahap supaya tidak menahan kunci lama
+  const until = Date.now() + 5_000
+  while (Date.now() < until) {
+    const r = await rows(db, sql<{ n: number }>`SELECT ops.hosted_roll(25) AS n`)
+    if (!r[0]!.n) return
+  }
 }
